@@ -20,7 +20,7 @@
     :root {
       --primary: #6366f1; --primary-light: #eef2ff; --bg: #f8fafc; --card: #ffffff; --text: #1e293b;
       --success: #10b981; --warning: #f59e0b; --danger: #ef4444; --gray: #64748b;
-      --work-color: #3b82f6; --personal-color: #ec4899; --study-color: #8b5cf6;
+      --work-color: #3b82f6; --personal-color: #14b8a6; --study-color: #8b5cf6;
       --border: #e2e8f0;
     }
 
@@ -125,6 +125,11 @@
 
     /* ---------- پنجره‌ی انتقال ---------- */
     .swal2-popup { font-family: 'Vazirmatn', sans-serif !important; direction: rtl; }
+    body.dark-mode .swal2-popup { background: var(--card); color: var(--text); }
+    body.dark-mode .swal2-title, body.dark-mode .swal2-html-container, body.dark-mode .swal2-content { color: var(--text); }
+    body.dark-mode .swal2-validation-message { background: var(--bg); color: var(--text); }
+    body.dark-mode .pp-day small, body.dark-mode .pp h4 { color: var(--gray); }
+    body.dark-mode .swal2-popup input, body.dark-mode .swal2-popup select { color-scheme: dark; }
     .pp { text-align: right; }
     .pp h4 { margin: 12px 2px 6px; font-size: 0.78rem; color: var(--gray); font-weight: 800; }
     .pp-days { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; }
@@ -389,7 +394,7 @@
 
   <div class="card">
     <div style="position: relative; margin-bottom: 12px;">
-      <input type="text" id="searchInput" placeholder="جستجو در عنوان یا برچسب‌ها..." onkeyup="renderTasks()" style="padding-right: 35px; border-radius: 20px; margin-bottom: 0;">
+      <input type="text" id="searchInput" placeholder="جستجو در عنوان یا توضیحات..." oninput="renderTasks()" style="padding-right: 35px; border-radius: 20px; margin-bottom: 0;">
       <span style="position: absolute; right: 12px; top: 10px; opacity: 0.3;">🔍</span>
     </div>
 
@@ -490,7 +495,6 @@
   let editId = null;
   let currentFilter = 'all';
   let analysisOffset = 0; 
-  const prioMap = { low: "🟢 عادی", medium: "🟡 مهم", high: "🔴 خیلی فوری" };
 
   const successMessages = ["دمت گرم! عالی پیش میری 🌟", "تو داری تبدیل می‌شی به آدمی که به خودش قول می‌ده و عمل می‌کنه 🔥", "یک قدم دیگه به هدف نزدیک‌تر شدی 💪", "استمرار تو، آینده‌ت رو می‌سازه 🌱", "فوق‌العاده‌ای! این یعنی انضباط واقعی 💎", "تیک زدن همه تسک‌ها حس قدرت می‌ده، نه؟ 🚀", "برنده کسیه که وقتی خسته‌ست هم ادامه می‌ده! 🏆", "تو قهرمان امروز خودت بودی! ✨", "نظم یعنی آزادی؛ و تو امروز آزاد بودی 🕊️", "این لیستِ تیک خورده، زیباترین نقاشی دنیاست! 🎨"];
   const failMessages = ["امروز کامل نشد، ولی فردا یه بوم سفیده 🎨", "یه لغزش کوچیک فدای سرت؛ مهم اینه فردا برگردی 💙", "یادت نره چرا شروع کردی؛ فردا جبران کن 🌙", "کمال‌گرا نباش، مهم اینه که تلاش کردی 🌧️", "شکست یعنی فرصت دوباره برای شروع هوشمندانه‌تر 💎", "هر شب، فرصتی برای تولد دوباره در صبح فرداست 🌅", "گاهی لازمه بایستی تا نفس بگیری، اما فردا دوباره بدو 🏃‍♂️", "اشکالی نداره، تعهد یه مسابقه‌ست نه یک سرعت ۱۰۰ متر! 🏁", "اشتباهاتت رو ببخش، اما فردا رو جدی‌تر بگیر 🔥", "فردا همون روزیه که قراره بترکونی! 🚀"];
@@ -539,7 +543,7 @@
   }
 
   function exportBackup() {
-    const data = { tasks, completedState, postponedState, postponedMeta, perfectDays, dailyData };
+    const data = { tasks, completedState, postponedState, postponedMeta, perfectDays, dailyData, ntfyCfg: { enabled: ntfyCfg.enabled, server: ntfyCfg.server, topic: ntfyCfg.topic, chromeToo: ntfyCfg.chromeToo, noSeq: ntfyCfg.noSeq } };   // کلید پیامک عمداً توی بک‌آپ نیست
     const blob = new Blob([JSON.stringify(data)], {type: "application/json"});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -555,6 +559,11 @@
     reader.onload = function(e) {
       try {
         const data = JSON.parse(e.target.result);
+        const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
+        if (!isObj(data) || !Array.isArray(data.tasks) || !data.tasks.every(t => isObj(t) && t.id != null && typeof t.title === 'string' && typeof t.startDate === 'string') ||
+            [data.completedState, data.postponedState, data.postponedMeta, data.dailyData].some(x => x !== undefined && !isObj(x)) || (data.perfectDays !== undefined && !Array.isArray(data.perfectDays))) {
+          alert('فایل انتخاب‌شده شکل بک‌آپ این برنامه رو نداره؛ چیزی تغییر نکرد.'); return;
+        }
         if (confirm('با بارگذاری این فایل، تمام داده‌های فعلی جایگزین خواهند شد. ادامه می‌دهید؟')) {
           localStorage.setItem('tasks_v24', JSON.stringify(data.tasks || []));
           localStorage.setItem('tasks_done_v24', JSON.stringify(data.completedState || {}));
@@ -562,6 +571,7 @@
           localStorage.setItem('tasks_postponed_meta_v1', JSON.stringify(data.postponedMeta || {}));
           localStorage.setItem('perfect_days_list', JSON.stringify(data.perfectDays || []));
           localStorage.setItem('daily_data_v24', JSON.stringify(data.dailyData || {}));
+          if (isObj(data.ntfyCfg)) localStorage.setItem('ntfy_cfg_v1', JSON.stringify(data.ntfyCfg));
           location.reload();
         }
       } catch (err) { alert('فایل انتخاب شده معتبر نیست!'); }
@@ -704,19 +714,23 @@
     }
     renderCarry(date); justKey = null;
 
-    const percent = visibleItems.length > 0 ? Math.round((doneCount / visibleItems.length) * 100) : 0;
-    if (percent === 100 && visibleItems.length > 0) {
+    // درصد و «روز کامل» همیشه از روی همه‌ی تسک‌های اون روز حساب می‌شن، نه فقط اونایی که با فیلتر/جستجو دیده می‌شن
+    const dayAll = occurrencesFor(date);
+    const dayDone = dayAll.filter(i => completedState[i.key]).length;
+    const percent = dayAll.length > 0 ? Math.round((dayDone / dayAll.length) * 100) : 0;
+    const pick = arr => arr[(parseInt(date.replace(/\//g, ''), 10) + dayDone) % arr.length];   // پیام برای هر روز/وضعیت ثابته؛ با هر رندر عوض نمی‌شه
+    if (percent === 100 && dayAll.length > 0) {
         if (!perfectDays.includes(date)) { perfectDays.push(date); localStorage.setItem('perfect_days_list', JSON.stringify(perfectDays)); }
-        $('#motivationBox').text(successMessages[Math.floor(Math.random() * successMessages.length)]);
+        $('#motivationBox').text(pick(successMessages));
     } else {
         if (perfectDays.includes(date)) { perfectDays = perfectDays.filter(d => d !== date); localStorage.setItem('perfect_days_list', JSON.stringify(perfectDays)); }
-        $('#motivationBox').text(visibleItems.length > 0 ? failMessages[Math.floor(Math.random() * failMessages.length)] : "امروز برنامه‌ای نداری؛ برای فردا نقشه بکش! ✨");
+        $('#motivationBox').text(dayAll.length > 0 ? pick(failMessages) : "امروز برنامه‌ای نداری؛ برای فردا نقشه بکش! ✨");
     }
 
     $('#dailyProgressBar').css('width', percent + '%');
     $('#progPercent').text(toFa(percent) + '٪ انجام شده');
-    $('#progCount').text(`${toFa(doneCount)} از ${toFa(visibleItems.length)} تسک`);
-    if (visibleItems.length === 0) container.append('<p style="text-align:center; color:#94a3b8; font-size:0.8rem;">لیست خالی است ✨</p>');
+    $('#progCount').text(`${toFa(dayDone)} از ${toFa(dayAll.length)} تسک`);
+    if (visibleItems.length === 0) container.append(`<p style="text-align:center; color:#94a3b8; font-size:0.8rem;">${dayAll.length ? 'چیزی با این فیلتر پیدا نشد' : 'لیست خالی است ✨'}</p>`);
     updateCommitmentUI();
     renderWeekAnalysis();
     scheduleNtfySync(); scheduleSmsSync();
@@ -734,16 +748,8 @@
     for (let i = 0; i < 7; i++) {
       let loopDay = new persianDate(saturday.toArray()).add('days', i);
       let dn = toEn(loopDay.format('YYYY/MM/DD'));
-      let dayTasks = 0, dayDone = 0;
-      tasks.forEach(t => {
-        const startVal = parseInt(t.startDate.replace(/\//g, ''));
-        const dVal = parseInt(dn.replace(/\//g, ''));
-        const dayName = getDayName(dn);
-        const key = `${dn}_${t.id}`;
-        if (dVal >= startVal && (t.repeat === 'once' ? dVal === startVal : t.repeat === 'daily' || (t.repeat === 'weekly' && t.days.includes(dayName)))) {
-          dayTasks++; if(completedState[key]) dayDone++;
-        }
-      });
+      const occ = occurrencesFor(dn);
+      const dayTasks = occ.length, dayDone = occ.filter(i => completedState[i.key]).length;
       let statusClass = 'status-none';
       if (dayTasks > 0) {
         if (dayDone === dayTasks) statusClass = 'status-perfect';
@@ -776,6 +782,7 @@
       const courseId = Date.now();
       doses.forEach((x, i) => tasks.push(Object.assign({}, common, { id: courseId + i, repeat: 'once', startDate: x.date, time: x.time, days: [], courseId, dose: i + 1, doseTotal: doses.length })));
     } else {
+      if (repeat === 'weekly' && !$('.day-chip.active').length) return alert('برای تکرار هفتگی حداقل یک روز هفته رو انتخاب کن.');
       const old = editId ? tasks.find(t => t.id === editId) : null;
       const task = Object.assign({}, old || {}, common, { id: editId || Date.now(), repeat, startDate, days: [] });
       if (repeat === 'weekly') $('.day-chip.active').each(function() { task.days.push($(this).data('value')); });
@@ -1111,24 +1118,6 @@
   }
 
   const pad2 = n => String(n).padStart(2, '0');
-
-  // زیر عنوان هر تسک: ساعت (قرمز اگه گذشته و انجام نشده) و شماره‌ی دُز
-  function metaExtra(item, viewDate) {
-    const t = item.t;
-    let s = '';
-    if (t.time) {
-      const now = new Date();
-      const todayVal = parseInt(toEn(new persianDate(now).format('YYYY/MM/DD')).replace(/\//g, ''));
-      const viewVal = parseInt(viewDate.replace(/\//g, ''));
-      const nowHM = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
-      const late = !completedState[item.key] && (viewVal < todayVal || (viewVal === todayVal && t.time < nowHM));
-      s += ` | ⏰ <span class="${late ? 'overdue' : ''}">${toFa(t.time)}</span>`;
-    }
-    if (t.courseId) s += ` | 💊 دُز ${toFa(t.dose)} از ${toFa(t.doseTotal)}`;
-    if (t.time && ((t.remind && t.remind !== 'off') || (t.remind2 && t.remind2 !== 'off'))) s += ' | 🔔';
-    if (t.time && t.sms) s += ' | 📩';
-    return s;
-  }
 
   /* =====================================================================
      دوره‌ی دارویی: هر N ساعت به مدت D روز  →  چند تسک مستقل (هر دُز یک تیک)
@@ -1655,10 +1644,6 @@
                         icon: 'success',
                         confirmButtonText: 'بزن بریم!',
                         confirmButtonColor: '#4f46e5',
-                        background: '#ffffff',
-                        showClass: {
-                            popup: 'animate__animated animate__fadeInDown'
-                        }
                     }).then(() => {
                         localStorage.setItem('lastWelcomeDate', today);
                     });
