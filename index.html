@@ -70,39 +70,51 @@
     .tab-badge { font-size: 0.65rem; background: var(--danger); color: white; padding: 1px 6px; border-radius: 10px; font-weight: 900; }
 
     /* ---------- کارت تسک ---------- */
-    .task-card { background: var(--card); border-radius: 18px; margin-bottom: 10px; border-right: 5px solid #ccc; box-shadow: 0 2px 6px rgba(0,0,0,0.04); transition: opacity .3s, box-shadow .2s; overflow: hidden; --cc: #94a3b8; }
-    .task-card.cat-work { border-right-color: var(--work-color); --cc: var(--work-color); }
-    .task-card.cat-personal { border-right-color: var(--personal-color); --cc: var(--personal-color); }
-    .task-card.cat-study { border-right-color: var(--study-color); --cc: var(--study-color); }
-    .task-card.open { box-shadow: 0 6px 18px rgba(99,102,241,0.18); }
-    .task-card.completed .tc-title { text-decoration: line-through; color: var(--gray); }
-    .task-card.completed { opacity: 0.6; }
-    .tc-row { display: flex; align-items: flex-start; gap: 10px; padding: 12px 12px 12px 10px; cursor: pointer; }
+    .task-card { position: relative; --cc: #94a3b8; background: linear-gradient(to left, color-mix(in srgb, var(--cc) 12%, var(--card)), var(--card) 72%); border: 1px solid color-mix(in srgb, var(--cc) 18%, var(--border)); border-radius: 22px; margin-bottom: 11px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.03), 0 8px 18px -10px color-mix(in srgb, var(--cc) 45%, transparent); transition: box-shadow .25s, opacity .35s, transform .25s; }
+    .task-card::before { content: ''; position: absolute; right: 0; top: 14px; bottom: 14px; width: 5px; border-radius: 5px 0 0 5px; background: var(--cc); transition: opacity .3s; }
+    .task-card.cat-work { --cc: var(--work-color); }
+    .task-card.cat-personal { --cc: var(--personal-color); }
+    .task-card.cat-study { --cc: var(--study-color); }
+    .task-card.open { box-shadow: 0 1px 2px rgba(0,0,0,.03), 0 12px 26px -10px color-mix(in srgb, var(--cc) 60%, transparent); }
+    .task-card.completed { opacity: .62; }
+    .task-card.completed::before { opacity: .35; }
+    .tc-title { transition: color .3s; }
+    .task-card.completed .tc-title { text-decoration: line-through; text-decoration-thickness: 1.5px; color: var(--gray); }
+    .tc-row { display: flex; align-items: flex-start; gap: 12px; padding: 14px 18px 14px 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .tc-row:active { background: color-mix(in srgb, var(--cc) 8%, transparent); }
     .tc-body { flex: 1; min-width: 0; }
-    .tc-title { font-weight: 800; font-size: 0.95rem; line-height: 1.7; word-break: break-word; }
-    .tc-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
-    .tc-chip { font-size: 0.66rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; background: var(--border); color: var(--gray); white-space: nowrap; }
-    .tc-chip.cat { background: color-mix(in srgb, var(--cc) 14%, transparent); color: var(--cc); }
-    .tc-chip.hi { background: rgba(239,68,68,.13); color: var(--danger); }
-    .tc-chip.mid { background: rgba(245,158,11,.16); color: #b45309; }
+    .tc-title { font-weight: 700; font-size: 1rem; line-height: 1.7; word-break: break-word; }
+    .tc-desc { font-size: .76rem; line-height: 1.85; color: var(--gray); margin-top: 1px; white-space: pre-line; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .tc-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .tc-chip { font-size: .66rem; font-weight: 700; padding: 2px 9px; border-radius: 20px; background: var(--border); color: var(--gray); white-space: nowrap; }
+    .tc-chip.cat { background: color-mix(in srgb, var(--cc) 16%, transparent); color: var(--cc); }
     .tc-chip.moved { background: rgba(245,158,11,.16); color: #b45309; }
     .tc-chip.med { background: rgba(16,185,129,.14); color: #047857; }
-    body.dark-mode .tc-chip.mid, body.dark-mode .tc-chip.moved { color: #fbbf24; }
+    body.dark-mode .tc-chip.moved { color: #fbbf24; }
     body.dark-mode .tc-chip.med { color: #34d399; }
-    .tc-ico { font-size: 0.72rem; opacity: .75; }
-    .tc-pill { flex: none; text-align: center; min-width: 58px; padding: 5px 8px; border-radius: 14px; background: color-mix(in srgb, var(--cc) 12%, transparent); color: var(--cc); line-height: 1.35; }
-    .tc-pill b { display: block; font-size: 1rem; font-weight: 900; letter-spacing: .3px; }
-    .tc-pill small { display: block; font-size: 0.62rem; font-weight: 700; }
-    .tc-pill.late { background: rgba(239,68,68,.13); color: var(--danger); }
-    .tc-pill.soon { background: var(--cc); color: #fff; }
-    .tc-actions { display: none; gap: 8px; padding: 0 12px 12px; }
-    .task-card.open .tc-actions { display: flex; }
-    .tc-btn { flex: 1; min-height: 42px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: 'Vazirmatn'; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
-    .tc-btn.move { background: var(--primary-light); border-color: transparent; color: var(--primary); }
+    .tc-pill { flex: none; text-align: center; min-width: 60px; padding: 6px 9px; border-radius: 16px; background: color-mix(in srgb, var(--cc) 14%, transparent); color: var(--cc); line-height: 1.35; }
+    .tc-pill b { display: block; font-size: 1.02rem; font-weight: 900; letter-spacing: .3px; }
+    .tc-pill small { display: block; font-size: .62rem; font-weight: 700; }
+    .tc-pill.late { background: rgba(239,68,68,.14); color: var(--danger); }
+    .tc-pill.soon { background: var(--cc); color: #fff; box-shadow: 0 6px 14px -6px var(--cc); }
+    .tc-aw { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .26s cubic-bezier(.2,.8,.2,1); }
+    .task-card.open .tc-aw { grid-template-rows: 1fr; }
+    .tc-actions { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility .26s; }
+    .task-card.open .tc-actions { visibility: visible; }
+    .tc-actions .in { display: flex; gap: 8px; padding: 0 14px 14px 18px; }
+    .tc-btn { flex: 1; min-height: 42px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-family: 'Vazirmatn'; font-size: .78rem; font-weight: 700; cursor: pointer; }
+    .tc-btn.move { background: color-mix(in srgb, var(--cc) 14%, var(--card)); border-color: transparent; color: var(--cc); }
     .tc-btn.del { color: var(--danger); }
-    .check-btn { width: 28px; height: 28px; flex: none; border: 2px solid var(--gray); border-radius: 9px; margin-top: 2px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: transparent; font-weight: 900; position: relative; }
+    .check-btn { position: relative; width: 28px; height: 28px; flex: none; margin-top: 2px; border: 2.5px solid var(--cc, var(--gray)); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: transparent; font-weight: 900; font-size: .85rem; background: transparent; transition: background .2s, border-color .2s; }
     .check-btn::after { content: ''; position: absolute; inset: -10px; }
-    .check-btn.active { background: var(--success); border-color: var(--success); color: white; }
+    .check-btn.active { background: var(--cc, var(--success)); border-color: var(--cc, var(--success)); color: #fff; }
+    .task-card.just .check-btn.active { animation: tickPop .45s cubic-bezier(.2,.9,.3,1.4); }
+    .task-card.just .check-btn.active::before { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--cc); animation: tickRing .55s ease-out forwards; pointer-events: none; }
+    .task-card.enter { animation: cardIn .34s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0ms); }
+    @keyframes tickPop { 0% { transform: scale(.5); } 60% { transform: scale(1.22); } 100% { transform: scale(1); } }
+    @keyframes tickRing { from { transform: scale(1); opacity: .9; } to { transform: scale(2.1); opacity: 0; } }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .task-card, .task-card *, .tc-aw { animation: none !important; transition: none !important; } }
     .grp-h { font-size: 0.74rem; font-weight: 800; color: var(--gray); margin: 14px 4px 6px; display: flex; align-items: center; gap: 6px; }
     .grp-h::after { content: ''; flex: 1; height: 1px; background: var(--border); }
     .grp-h.tog { cursor: pointer; }
@@ -142,17 +154,25 @@
     .np-mood { display: flex; justify-content: space-around; margin: 4px 0 12px; }
     .np-mood span { font-size: 1.6rem; cursor: pointer; filter: grayscale(1); opacity: .4; transition: .2s; padding: 4px 8px; }
     .np-mood span.active { filter: none; opacity: 1; transform: scale(1.2); }
-    #npText { width: 100%; min-height: 200px; height: 200px; font-size: 0.95rem; line-height: 2; resize: none; margin-bottom: 6px; overflow: hidden; }
+    #npText { width: 100%; height: 240px; min-height: 240px; font-size: 0.95rem; line-height: 1.95; resize: none; margin-bottom: 6px; overflow-y: auto; }
     .np-foot { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--gray); font-weight: 700; }
     .np-search input { margin-bottom: 8px; }
     .np-stats { font-size: 0.72rem; color: var(--gray); font-weight: 700; margin: 0 4px 6px; }
     .np-month { font-size: 0.78rem; font-weight: 800; color: var(--primary); margin: 16px 4px 6px; display: flex; gap: 6px; align-items: center; }
     .np-month::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-    .np-item { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 11px 13px; margin-bottom: 8px; cursor: pointer; }
-    .np-item.cur { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
-    .np-item .d { font-size: 0.74rem; font-weight: 800; color: var(--gray); display: flex; justify-content: space-between; margin-bottom: 4px; }
-    .np-item .t { font-size: 0.85rem; line-height: 1.9; white-space: pre-wrap; word-break: break-word; }
-    .np-item mark { background: rgba(245,158,11,.35); color: inherit; border-radius: 4px; padding: 0 2px; }
+    .np-item { --wc: #6366f1; --rad: 16px; background: color-mix(in srgb, var(--wc) 7%, var(--card)); border: 1px solid color-mix(in srgb, var(--wc) 22%, var(--border)); border-radius: 20px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s; }
+    .np-item:active { transform: scale(.985); }
+    .np-item.cur { border-color: var(--wc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--wc) 30%, transparent); }
+    .np-top { display: flex; align-items: center; gap: 12px; }
+    .np-tile { flex: none; width: 52px; height: 52px; border-radius: var(--rad); background: var(--wc); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; box-shadow: 0 6px 14px -6px var(--wc); }
+    .np-tile b { font-size: 1.15rem; font-weight: 900; }
+    .np-tile small { font-size: .6rem; font-weight: 700; opacity: .95; }
+    .np-meta { flex: 1; min-width: 0; }
+    .np-day { font-weight: 800; font-size: .88rem; color: var(--wc); }
+    .np-sub { font-size: .68rem; color: var(--gray); font-weight: 600; }
+    .np-emo { font-size: 1.35rem; }
+    .np-prev { margin-top: 9px; font-size: .82rem; line-height: 1.9; color: var(--text); opacity: .88; white-space: pre-line; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .np-item mark { background: rgba(245,158,11,.38); color: inherit; border-radius: 4px; padding: 0 2px; }
     .np-empty { text-align: center; color: var(--gray); font-size: 0.8rem; padding: 24px 8px; line-height: 2; }
     .p-bar-bg { background: var(--border); height: 10px; border-radius: 10px; overflow: hidden; }
     .p-bar-fill { background: var(--success); height: 100%; width: 0%; transition: 0.6s ease-out; }
@@ -275,7 +295,7 @@
     <h2 id="form-title">✨ ثبت برنامه جدید</h2>
     <span class="card-subtitle">تسک‌های خود را با جزییات وارد کنید</span>
     <input type="text" id="taskTitle" placeholder="چه کاری باید انجام شود؟">
-    <input type="text" id="taskTags" placeholder="برچسب‌ها (مثلاً: فوری، مهم)">
+    <textarea id="taskTags" placeholder="توضیحات (اختیاری): جزئیات، لینک، یادآوری برای خودت…" style="height:68px; min-height:68px; margin-bottom:10px;"></textarea>
     
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
       <select id="taskCategory">
@@ -462,7 +482,7 @@
   let postponedState = JSON.parse(localStorage.getItem('tasks_postponed_v24')) || {};
   // جزئیات انتقال: { 'تاریخِ‌اصلی_آیدی': { time: 'HH:MM' | '' | null, at: زمانِ‌انتقال } }
   let postponedMeta = JSON.parse(localStorage.getItem('tasks_postponed_meta_v1')) || {};
-  let doneOpen = true;
+  let doneOpen = true, lastRK = '', justKey = null;
   const openCards = {};
   let perfectDays = JSON.parse(localStorage.getItem('perfect_days_list')) || [];
   let dailyData = JSON.parse(localStorage.getItem('daily_data_v24')) || {};
@@ -630,6 +650,7 @@
       if (a.t.time && b.t.time && a.t.time !== b.t.time) return a.t.time < b.t.time ? -1 : 1;
       return (prioRank[a.t.priority] ?? 2) - (prioRank[b.t.priority] ?? 2);
     });
+    const rk = date + '|' + currentFilter; const animate = rk !== lastRK; lastRK = rk; let ci = 0;
     const cardHtml = item => {
       const t = item.t, isDone = !!completedState[item.key], origDate = item.key.split('_')[0];
       const safeKey = item.key.replace(/\//g, '');
@@ -648,27 +669,25 @@
         pill = `<div class="tc-pill ${cls}"><b>${toFa(t.time)}</b>${sub ? `<small>${sub}</small>` : ''}${ico ? `<small class="tc-ico2">${ico}</small>` : ''}</div>`;
       }
       let chips = `<span class="tc-chip cat">${catLabel[t.category] || ''}</span>`;
-      if (t.priority === 'high') chips += '<span class="tc-chip hi">🔴 فوری</span>';
-      else if (t.priority === 'medium') chips += '<span class="tc-chip mid">🟡 مهم</span>';
       if (t.courseId) chips += `<span class="tc-chip med">💊 دُز ${toFa(t.dose)} از ${toFa(t.doseTotal)}</span>`;
       if (item.isPostponed && origDate !== date) chips += `<span class="tc-chip moved">↪ از ${esc(toEn(new persianDate(origDate.split('/').map(Number)).format('D MMMM')).replace(/\d+/g, x => toFa(x)))}</span>`;
-      (t.tags || '').split(/[,،]/).map(s => s.trim()).filter(Boolean).forEach(g => { chips += `<span class="tc-chip">#${esc(g)}</span>`; });
       const open = openCards[item.key] ? ' open' : '';
       return `
-        <div class="task-card cat-${t.category} ${isDone ? 'completed' : ''}${open}" id="card-${safeKey}">
+        <div class="task-card cat-${t.category} ${isDone ? 'completed' : ''}${open}${animate ? ' enter' : ''}${item.key === justKey ? ' just' : ''}" id="card-${safeKey}"${animate ? ` style="--d:${Math.min(ci++, 12) * 45}ms"` : ''}>
           <div class="tc-row" onclick="toggleCard('${item.key}')">
             <div class="check-btn ${isDone ? 'active' : ''}" onclick="event.stopPropagation(); toggleDone('${item.key}')">${isDone ? '✓' : ''}</div>
             <div class="tc-body">
               <div class="tc-title">${esc(t.title)}</div>
+              ${(t.tags || '').trim() ? `<div class="tc-desc">${esc(t.tags.trim())}</div>` : ''}
               <div class="tc-chips">${chips}</div>
             </div>
             ${pill}
           </div>
-          <div class="tc-actions">
+          <div class="tc-aw"><div class="tc-actions"><div class="in">
             <button class="tc-btn" onclick="editTask(${t.id})">✏️ ویرایش</button>
             <button class="tc-btn move" onclick="postponeTask('${item.key}')">➡️ انتقال</button>
             <button class="tc-btn del" onclick="deleteTask(${t.id})">🗑️ حذف</button>
-          </div>
+          </div></div></div>
         </div>`;
     };
     const gLabels = ['☀️ صبح', '🌤️ بعدازظهر', '🌙 شب', '📌 بدون ساعت'];
@@ -683,7 +702,7 @@
       container.append(`<div class="grp-h tog" onclick="doneOpen=!doneOpen; renderTasks()">✅ انجام‌شده <span>${toFa(doneItems.length)}</span> <span>${doneOpen ? '▾' : '◂'}</span></div>`);
       if (doneOpen) doneItems.forEach(it => container.append(cardHtml(it)));
     }
-    renderCarry(date);
+    renderCarry(date); justKey = null;
 
     const percent = visibleItems.length > 0 ? Math.round((doneCount / visibleItems.length) * 100) : 0;
     if (percent === 100 && visibleItems.length > 0) {
@@ -789,7 +808,7 @@
     const safeKey = key.replace(/\//g, ''); // پاکسازی اسلش برای سلکتور
     $(`#card-${safeKey}`).addClass('pop-effect');
     setTimeout(() => {
-        completedState[key] = !completedState[key]; 
+        justKey = completedState[key] ? null : key; completedState[key] = !completedState[key]; 
         localStorage.setItem('tasks_done_v24', JSON.stringify(completedState)); 
         renderTasks(); 
     }, 250);
@@ -927,6 +946,7 @@
   const normFa = s => toEn(s || '').replace(/ي/g, 'ی').replace(/ك/g, 'ک').toLowerCase();
   const faLong = d => fmtDayLong(d) + ' ' + toFa(d.split('/')[0]);
   const noteDates = () => Object.keys(dailyData).filter(d => dailyData[d] && ((dailyData[d].note || '').trim() || dailyData[d].mood)).sort().reverse();
+  const WD = { 'شنبه': ['#6366f1', '16px'], 'یکشنبه': ['#0ea5e9', '50%'], 'دوشنبه': ['#10b981', '12px 24px'], 'سه‌شنبه': ['#f59e0b', '24px 12px'], 'چهارشنبه': ['#f43f5e', '50% 14px'], 'پنجشنبه': ['#8b5cf6', '14px 50%'], 'جمعه': ['#f97316', '20px'] };
   const wordCount = s => (s || '').trim() ? (s.trim().split(/\s+/).length) : 0;
 
   function updateNotesCount() { const n = noteDates().length; $('#notesCount').text(n ? toFa(n) : ''); }
@@ -947,7 +967,13 @@
   window.addEventListener('popstate', () => { if ($('#notesPage').hasClass('show')) hideNotes(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) npSaveNow(); });
 
-  function npAutosize() { const el = document.getElementById('npText'); el.style.height = '200px'; el.style.height = Math.max(200, el.scrollHeight + 4) + 'px'; }
+  // کادر اندازه‌ی ثابت داره و داخلش اسکرول می‌شه؛ فقط وقتی متن از ته کادر بیرون زد یک پله (۱۲۰px) بزرگ می‌شه، تا سقف ۶۰٪ صفحه
+  function npAutosize(init) {
+    const el = document.getElementById('npText'); const max = Math.max(240, Math.round(window.innerHeight * 0.6));
+    if (init) el.style.height = '240px';
+    let h = el.clientHeight, guard = 0;
+    while (el.scrollHeight > el.clientHeight + 2 && h < max && guard++ < 20) { h = Math.min(max, h + 120); el.style.height = h + 'px'; }
+  }
   function npLoad(date) {
     if (npDate) npSaveNow();
     npDate = date;
@@ -956,12 +982,12 @@
     $('#npDateLabel').html(`${esc(faLong(date))}<small>${date === todayEn() ? 'امروز' : toFa(date)}</small>`);
     $('#npMood span').each((i, e) => $(e).toggleClass('active', $(e).data('mood') === npMoodSel));
     $('#npStatus').text(''); $('#npWords').text(wordCount(d.note) ? toFa(wordCount(d.note)) + ' کلمه' : '');
-    npAutosize(); renderNotesList();
+    npAutosize(true); renderNotesList();
   }
   function npShift(n) { npLoad(addDaysEn(npDate, n)); }
   function npSetMood(m) { npMoodSel = npMoodSel === m ? '' : m; $('#npMood span').each((i, e) => $(e).toggleClass('active', $(e).data('mood') === npMoodSel)); npInput(); }
   function npInput() {
-    $('#npStatus').text('در حال نوشتن…'); npAutosize();
+    $('#npStatus').text('در حال نوشتن…'); npAutosize(false);
     $('#npWords').text(wordCount($('#npText').val()) ? toFa(wordCount($('#npText').val())) + ' کلمه' : '');
     clearTimeout(npTimer); npTimer = setTimeout(npSaveNow, 700);
   }
@@ -1004,9 +1030,10 @@
       const month = new persianDate([y, m, dd]).format('MMMM YYYY');
       if (month !== lastMonth) { lastMonth = month; const c = list.filter(x => x.startsWith(d.slice(0, 8)) ).length; box.append(`<div class="np-month">${esc(toFa(toEn(month)))} <span>(${toFa(c)})</span></div>`); }
       const note = dailyData[d].note || '';
-      let snip = note.length > 220 && !q ? note.slice(0, 220) + '…' : note;
-      if (q) { const k = normFa(note).indexOf(q); if (k > 80) snip = '…' + note.slice(k - 60, k + 160); else snip = note.slice(0, 220); }
-      box.append(`<div class="np-item${d === npDate ? ' cur' : ''}" onclick="npOpen('${d}')"><div class="d"><span>${esc(fmtDayLong(d))}</span><span>${MOOD_EMO[dailyData[d].mood] || ''}</span></div>${note.trim() ? `<div class="t">${hl(snip, q)}</div>` : ''}</div>`);
+      let snip = note.length > 260 && !q ? note.slice(0, 260) + '…' : note;
+      if (q) { const k = normFa(note).indexOf(q); if (k > 80) snip = '…' + note.slice(k - 60, k + 160); else snip = note.slice(0, 260); }
+      const dn = getDayName(d), [wc, rad] = WD[dn] || WD['شنبه'], wcnt = wordCount(note);
+      box.append(`<div class="np-item${d === npDate ? ' cur' : ''}" style="--wc:${wc};--rad:${rad}" onclick="npOpen('${d}')"><div class="np-top"><div class="np-tile"><b>${toFa(dd)}</b><small>${esc(dn)}</small></div><div class="np-meta"><div class="np-day">${esc(dn)} ${toFa(dd)} ${esc(toFa(toEn(new persianDate([y, m, dd]).format('MMMM'))))}</div><div class="np-sub">${wcnt ? toFa(wcnt) + ' کلمه' : 'فقط حال‌وهوا'}</div></div><span class="np-emo">${MOOD_EMO[dailyData[d].mood] || ''}</span></div>${note.trim() ? `<div class="np-prev">${hl(snip, q)}</div>` : ''}</div>`);
     });
   }
   function npOpen(d) { npLoad(d); $('#notesPage').animate({ scrollTop: 0 }, 200); $('#npText').focus(); }
