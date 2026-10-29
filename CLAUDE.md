@@ -9,7 +9,7 @@
 - نظر بده و یکی رو انتخاب کن؛ اگه ایده‌اش ضعیفه صریح بگو. چیزی رو جعل نکن.
 
 ## ساختار
-- کتابخانه‌ها از CDN: jQuery 3.6، persian-date 1.1.0، persian-datepicker 1.2.0، SweetAlert2 11، فونت Vazirmatn.
+- کتابخانه‌ها داخل پوشه‌ی `lib/` هستن (آفلاین): jQuery 3.6.0، persian-date 1.1.0، persian-datepicker 1.2.0، SweetAlert2 11، فونت Vazirmatn. `sw.js` همه‌شون رو کش می‌کنه (cache-first) و بقیه‌ی فایل‌ها network-first با مهلت ۴ ثانیه‌ان. اگه فایل توی `lib/` عوض شد، عدد `CACHE` توی sw.js رو بالا ببر.
 - تاریخ‌ها رشته‌ی شمسی `YYYY/MM/DD` (ارقام انگلیسی داخل کد). کلید هر تسک در یک روز: `${date}_${id}`.
 - localStorage: `tasks_v24`، `tasks_done_v24`، `tasks_postponed_v24`، `tasks_postponed_meta_v1`، `perfect_days_list`، `daily_data_v24` (یادداشت روزانه + حال‌وهوا)، `theme_v24`، `notified_v1`، `ntfy_cfg_v1`، `ntfy_sched_v1`، `sms_cfg_v1`، `sms_sched_v1`، `sms_cancel_v1`، `carry_hide_v1`.
 - هر ویژگی جدید که داده ذخیره می‌کنه باید توی `exportBackup`/`importBackup` هم بیاد.
