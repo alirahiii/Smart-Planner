@@ -283,6 +283,7 @@
     .alerts-card.flat { background: var(--bg); border: 1px solid var(--border); border-radius: 18px; margin: 12px 0 0; }
     .alerts-card.flat .sub-card { background: var(--card); }
     .datepicker-container { z-index: 100000 !important; }
+    .swal2-styled { font-family: 'Vazirmatn', sans-serif !important; font-weight: 800 !important; border-radius: 12px !important; }
     .cdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
     .tab.active .cdot { box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
     .seg { display: flex; gap: 6px; margin-bottom: 12px; }
@@ -299,14 +300,31 @@
     .fp-title { font-size: 1.2rem; font-weight: 800; min-height: 46px; }
     .fp-desc { font-size: .86rem; line-height: 1.8; height: 34px; resize: none; overflow-y: auto; color: var(--gray); }
     .fp-title::placeholder { color: color-mix(in srgb, var(--gray) 70%, transparent); }
-    .fp-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
-    .fc { display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px; border: 1px solid var(--border); border-radius: 17px; background: var(--card); color: var(--gray); font-family: inherit; font-size: .78rem; font-weight: 700; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s, color .15s, border-color .15s; }
-    .fc-i { font-size: .85rem; }
+    /* همه‌ی چیپ‌ها یک خط؛ اگه جا نشد با انگشت افقی جابه‌جا می‌شن */
+    /* نوار ابزار ۶ خونه‌ی هم‌اندازه: آیکون بالا، مقدار کوتاه زیرش؛ همیشه یک خط و سر جای خودش */
+    .fp-chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .fc > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: .66rem; line-height: 1.3; }
+    .fc:disabled { opacity: .4; cursor: default; }
+    .fc-b { position: absolute; top: 3px; left: 4px; font-style: normal; font-size: .56rem; font-weight: 900; line-height: 1; }
+    .fc-b:empty { display: none; }
+    .fc .fc-i .cdot { width: 11px; height: 11px; }
+    .fc { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 54px; padding: 4px 2px; border-radius: 14px !important; border: 1px solid var(--border); border-radius: 17px; background: var(--card); color: var(--gray); font-family: inherit; font-size: .78rem; font-weight: 700; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s, color .15s, border-color .15s; }
+    .fc-i { flex: none; height: 18px; display: grid; place-items: center; font-size: .95rem; line-height: 1; }
     .fc.set { background: var(--primary-light); border-color: transparent; color: var(--primary); }
     body.dark-mode .fc.set { color: #c7d2fe; }
     .fc.open { border-color: var(--primary); }
-    .fp-panel { display: none; margin-top: 10px; padding: 12px; border-radius: 16px; background: var(--bg); }
-    .fp-panel.show { display: block; animation: fpIn .18s ease-out; }
+    /* همه‌ی پنل‌ها یه ارتفاع دارن تا کارت با عوض کردن چیپ بالا و پایین نپره */
+    .fp-panel { display: none; box-sizing: border-box; min-height: 124px; margin-top: 10px; padding: 12px; border-radius: 16px; background: var(--bg); flex-direction: column; justify-content: center; }
+    .fp-panel.show { display: flex; animation: fpIn .18s ease-out; }
+    .fp-panel .row2 select { margin-bottom: 0; }
+    .fp-panel .switch-row { margin: 8px 0 0; padding: 4px 2px; }
+    .fp-panel[data-p="rem"]:not(:has(#taskSms:checked)) #smsHint { display: none; }
+    .fp-panel .days-grid { grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 8px 0 0; }
+    .fp-panel .day-chip { height: 36px; padding: 0; display: grid; place-items: center; border-radius: 12px; font-size: .8rem; }
+    .fp-panel .interval-box { margin: 8px 0 0; padding: 8px 10px; border-style: solid; }
+    .iv-row { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: .8rem; font-weight: 700; white-space: nowrap; }
+    .iv-row input { width: 52px; min-height: 36px; height: 36px; margin: 0 !important; padding: 0 4px; text-align: center; font-weight: 800; }
+    .fp-panel .interval-preview { margin-top: 6px; font-size: .7rem; line-height: 1.6; }
     @keyframes fpIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
     .fp-panel .seg { margin-bottom: 0; }
     .fp-panel .seg button, .fp-panel input, .fp-panel select { background: var(--card); }
@@ -317,8 +335,6 @@
     .fp-cal input { flex: 1; min-width: 0; margin: 0 !important; text-align: center; color: var(--primary); font-weight: 800; cursor: pointer; }
     .fp-cal span { font-size: .74rem; font-weight: 700; color: var(--gray); white-space: nowrap; }
     .fp-panel input[type="time"] { margin-bottom: 8px; text-align: center; font-size: 1rem; }
-    .fp-panel .days-grid { margin: 10px 0 0; }
-    .fp-panel .interval-box { margin: 10px 0 0; }
     .fp-note { margin: 8px 2px 0; font-size: .68rem; color: var(--gray); }
     .fp-save { margin-top: 14px; height: 48px; border-radius: 14px; }
 
@@ -358,6 +374,9 @@
 
     /* ---------- تقویم شمسی (پنجره‌ی وسط صفحه) ---------- */
     .datepicker-plot-area { position: fixed !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%); width: min(340px, calc(100vw - 32px)) !important; min-width: 0 !important; padding: 16px 14px 14px !important; border: 0 !important; border-radius: 26px !important; background: var(--card) !important; box-shadow: 0 0 0 100vmax rgba(15,23,42,.5), 0 24px 48px -12px rgba(15,23,42,.4) !important; font-family: 'Vazirmatn', sans-serif !important; animation: dpIn .18s ease-out; }
+    /* اگه کتابخونه باز هم حالت موبایل رو زد، ظاهر خودش (تمام‌قد، چسبیده به چپ) رو خنثی کن */
+    .datepicker-container.pwt-mobile-view { position: fixed !important; inset: 0 auto auto 0 !important; width: 0 !important; height: 0 !important; overflow: visible !important; transition: none !important; }
+    .datepicker-container .datepicker-plot-area { right: auto !important; bottom: auto !important; height: auto !important; }
     @keyframes dpIn { from { opacity: 0; transform: translate(-50%, -46%); } to { opacity: 1; transform: translate(-50%, -50%); } }
     .datepicker-plot-area * { color: var(--text) !important; font-family: 'Vazirmatn', sans-serif !important; }
     /* مثل نوار تاریخ: ماه قبل سمت راست، ماه بعد سمت چپ */
@@ -463,9 +482,9 @@
     <div class="fp-chips">
       <button type="button" class="fc" data-p="date" onclick="fpToggle('date')"><span class="fc-i">📅</span><span id="fcDate">امروز</span></button>
       <button type="button" class="fc" data-p="time" onclick="fpToggle('time')"><span class="fc-i">⏰</span><span id="fcTime">ساعت</span></button>
-      <button type="button" class="fc" data-p="rem" id="fcRemBtn" onclick="fpToggle('rem')"><span class="fc-i">🔔</span><span id="fcRem"></span></button>
+      <button type="button" class="fc" data-p="rem" id="fcRemBtn" onclick="fpToggle('rem')"><span class="fc-i">🔔</span><i class="fc-b" id="fcRemB"></i><span id="fcRem">یادآوری</span></button>
       <button type="button" class="fc" data-p="rep" onclick="fpToggle('rep')"><span class="fc-i">🔁</span><span id="fcRep">یک‌بار</span></button>
-      <button type="button" class="fc" data-p="cat" onclick="fpToggle('cat')"><i class="cdot" id="fcCatDot"></i><span id="fcCat">شخصی</span></button>
+      <button type="button" class="fc" data-p="cat" onclick="fpToggle('cat')"><span class="fc-i"><i class="cdot" id="fcCatDot"></i></span><span id="fcCat">شخصی</span></button>
       <button type="button" class="fc" data-p="pri" onclick="fpToggle('pri')"><span class="fc-i">⚑</span><span id="fcPri">اولویت</span></button>
     </div>
 
@@ -491,8 +510,7 @@
 
     <div class="fp-panel" data-p="rem">
       <div class="row2">
-        <div><label class="mini-label" for="taskRemind">یادآوری</label>
-        <select id="taskRemind">
+        <div><select id="taskRemind" aria-label="یادآوری">
           <option value="0">سر وقت</option>
           <option value="5">۵ دقیقه قبل</option>
           <option value="10">۱۰ دقیقه قبل</option>
@@ -503,9 +521,8 @@
           <option value="eve">شب قبل (ساعت ۲۰:۰۰)</option>
           <option value="off">بدون هشدار</option>
         </select></div>
-        <div><label class="mini-label" for="taskRemind2">یادآوری دوم</label>
-        <select id="taskRemind2">
-          <option value="off">ندارم</option>
+        <div><select id="taskRemind2" aria-label="یادآوری دوم">
+          <option value="off">+ یادآوری دوم</option>
           <option value="0">سر وقت</option>
           <option value="5">۵ دقیقه قبل</option>
           <option value="10">۱۰ دقیقه قبل</option>
@@ -529,19 +546,16 @@
         <button type="button" data-v="interval">💊 دارو</button>
       </div>
       <div id="daysGrid" class="days-grid">
-        <div class="day-chip" data-value="شنبه">شنبه</div>
-        <div class="day-chip" data-value="یکشنبه">۱شنبه</div>
-        <div class="day-chip" data-value="دوشنبه">۲شنبه</div>
-        <div class="day-chip" data-value="سه‌شنبه">۳شنبه</div>
-        <div class="day-chip" data-value="چهارشنبه">۴شنبه</div>
-        <div class="day-chip" data-value="پنجشنبه">۵شنبه</div>
-        <div class="day-chip" data-value="جمعه">جمعه</div>
+        <div class="day-chip" data-value="شنبه" title="شنبه">ش</div>
+        <div class="day-chip" data-value="یکشنبه" title="یکشنبه">ی</div>
+        <div class="day-chip" data-value="دوشنبه" title="دوشنبه">د</div>
+        <div class="day-chip" data-value="سه‌شنبه" title="سه‌شنبه">س</div>
+        <div class="day-chip" data-value="چهارشنبه" title="چهارشنبه">چ</div>
+        <div class="day-chip" data-value="پنجشنبه" title="پنجشنبه">پ</div>
+        <div class="day-chip" data-value="جمعه" title="جمعه">ج</div>
       </div>
       <div id="intervalBox" class="interval-box">
-        <div class="row2">
-          <div><label class="mini-label" for="intervalHours">هر چند ساعت؟</label><input type="number" id="intervalHours" min="1" max="24" value="8" oninput="updateIntervalPreview()" style="text-align: center; margin-bottom: 6px;"></div>
-          <div><label class="mini-label" for="durationDays">به مدت چند روز؟</label><input type="number" id="durationDays" min="1" max="60" value="5" oninput="updateIntervalPreview()" style="text-align: center; margin-bottom: 6px;"></div>
-        </div>
+        <div class="iv-row">هر <input type="number" id="intervalHours" min="1" max="24" value="8" inputmode="numeric" oninput="updateIntervalPreview()" aria-label="هر چند ساعت"> ساعت، به مدت <input type="number" id="durationDays" min="1" max="60" value="5" inputmode="numeric" oninput="updateIntervalPreview()" aria-label="چند روز"> روز</div>
         <p id="intervalPreview" class="interval-preview"></p>
       </div>
     </div>
@@ -685,7 +699,8 @@
   }
 
   $(document).ready(function() {
-    const opt = { format: 'YYYY/MM/DD', autoClose: true, initialValue: true,
+    // responsive: false → «حالت موبایل» خود کتابخونه (تمام‌صفحه) خاموش؛ با CSS خودمون وسط صفحه باز می‌شه
+    const opt = { format: 'YYYY/MM/DD', autoClose: true, initialValue: true, responsive: false,
       toolbox: { enabled: true, calendarSwitch: { enabled: false }, submitButton: { enabled: false }, todayButton: { enabled: true, text: { fa: 'برو به امروز' } } },
       navigator: { text: { btnNextText: '›', btnPrevText: '‹' } },
       onSelect: function() { renderTasks(); updateStartDateLabel(); loadDailyNote(); updateIntervalPreview(); } };
@@ -871,7 +886,7 @@
           <div class="tc-aw"><div class="tc-actions"><div class="in">
             <button class="tc-btn" onclick="editTask(${t.id})">✏️ ویرایش</button>
             <button class="tc-btn move" onclick="postponeTask('${item.key}')">➡️ انتقال</button>
-            <button class="tc-btn del" onclick="deleteTask(${t.id})">🗑️ حذف</button>
+            <button class="tc-btn del" onclick="deleteTask(${t.id}, '${item.key}')">🗑️ حذف</button>
           </div></div></div>
         </div>`;
     };
@@ -1052,6 +1067,7 @@
     }
     const html = `<div class="pp">
       <div style="font-size:.85rem;font-weight:800;line-height:1.8">${esc(t.title)}</div>
+      ${t.repeat === 'daily' || t.repeat === 'weekly' ? `<div class="notif-note" style="text-align:right;margin:2px 0 0">🔁 فقط کارِ ${esc(fmtDayLong(origDate))} منتقل می‌شه؛ بقیه‌ی روزها سر جاشون می‌مونن.</div>` : ''}
       <h4>کدوم روز؟</h4>
       <div class="pp-days">${chips}</div>
       <input id="ppDate" type="text" inputmode="numeric" placeholder="یا تاریخ دیگه: ${toFa('1405/08/20')}" autocomplete="off">
@@ -1095,7 +1111,7 @@
           sel.time = v || ''; $('#ppTime').val(sel.time); refresh();
         });
         $('#ppDate').on('input change', function () { const v = validDate(toEn(this.value)); if (v) { sel.date = v; } refresh(); });
-        try { $('#ppDate').persianDatepicker({ format: 'YYYY/MM/DD', autoClose: true, initialValue: false, onSelect: function () { const v = validDate(toEn($('#ppDate').val())); if (v) { sel.date = v; refresh(); } } }); } catch (e) {}
+        try { $('#ppDate').persianDatepicker({ format: 'YYYY/MM/DD', autoClose: true, initialValue: false, responsive: false, toolbox: { calendarSwitch: { enabled: false }, todayButton: { enabled: true, text: { fa: 'برو به امروز' } } }, onSelect: function () { const v = validDate(toEn($('#ppDate').val())); if (v) { sel.date = v; refresh(); } } }); } catch (e) {}
       },
       preConfirm: () => {
         const typed = ($('#ppDate').val() || '').trim();
@@ -1250,10 +1266,30 @@
 
   function toggleCard(key) { openCards[key] = !openCards[key]; $(`#card-${key.replace(/\//g, '')}`).toggleClass('open', !!openCards[key]); }
 
-  function deleteTask(id) {
+  function deleteTask(id, key) {
     const t = tasks.find(x => x.id === id);
     if (!t) return;
-    const removeIds = ids => { tasks = tasks.filter(x => !ids.includes(x.id)); localStorage.setItem('tasks_v24', JSON.stringify(tasks)); renderTasks(); };
+    const save = () => { localStorage.setItem('tasks_v24', JSON.stringify(tasks)); renderTasks(); };
+    const removeIds = ids => { tasks = tasks.filter(x => !ids.includes(x.id)); save(); };
+    // تکراری (روزانه/هفتگی): «فقط همین روز» یا «این روز و بعدش»؛ سابقه‌ی روزهای قبل (تیک‌ها، نمودار هفته) می‌مونه
+    const day = key ? key.split('_')[0] : '';
+    if (day && (t.repeat === 'daily' || t.repeat === 'weekly') && typeof Swal !== 'undefined') {
+      Swal.fire({ title: 'این کار تکراریه', text: 'کدوم رو حذف کنم؟', icon: 'question', showDenyButton: true, showCancelButton: true,
+        confirmButtonText: 'فقط ' + fmtDayLong(day), denyButtonText: 'این روز و همه‌ی روزهای بعد', cancelButtonText: 'انصراف' })
+        .then(r => {
+          if (r.isConfirmed) {
+            t.skip = (t.skip || []).filter(d => d !== day).concat(day);
+            if (postponedState[key]) { delete postponedState[key]; delete postponedMeta[key]; saveMoves(); }
+            save();
+          } else if (r.isDenied) {
+            if (day <= t.startDate) return removeIds([id]);
+            t.endDate = addDaysEn(day, -1);
+            Object.keys(postponedState).forEach(pk => { if (pk.endsWith('_' + id) && pk.split('_')[0] >= day) { delete postponedState[pk]; delete postponedMeta[pk]; } });
+            saveMoves(); save();
+          }
+        });
+      return;
+    }
     if (t.courseId && typeof Swal !== 'undefined') {
       const ids = tasks.filter(x => x.courseId === t.courseId).map(x => x.id);
       Swal.fire({ title: 'این تسک جزو یک دوره‌ست', text: 'کدوم رو حذف کنم؟', icon: 'question', showDenyButton: true, showCancelButton: true, confirmButtonText: 'فقط همین دُز', denyButtonText: `کل دوره (${toFa(ids.length)} دُز)`, cancelButtonText: 'انصراف' })
@@ -1331,7 +1367,9 @@
   /* ---------- فرم افزودن: ردیف چیپ‌ها؛ هر چیپ مقدار فعلی رو نشون می‌ده و با تپ گزینه‌هاش باز می‌شه ---------- */
   const REP_LBL = { once: 'یک‌بار', daily: 'هر روز', weekly: 'هفتگی', interval: '💊 دارو' };
   const CAT_LBL = { personal: 'شخصی', work: 'کاری', study: 'آموزشی' };
-  const PRI_LBL = { low: 'اولویت', medium: 'مهم', high: 'خیلی فوری' };
+  // متن‌ها کوتاهن تا هر ۶ چیپ توی یک خط گوشی جا بشن
+  const PRI_LBL = { low: 'اولویت', medium: 'مهم', high: 'فوری' };
+  const REM_SHORT = { '0': 'سر وقت', '5': '۵ دقیقه', '10': '۱۰ دقیقه', '30': '۳۰ دقیقه', '60': '۱ ساعت', '120': '۲ ساعت', '1440': '۱ روز', eve: 'شب قبل', off: 'خاموش' };
   function fpClose() { $('.fp-panel').removeClass('show'); $('.fc').removeClass('open'); }
   function fpToggle(p) {
     const open = !$(`.fp-panel[data-p="${p}"]`).hasClass('show');
@@ -1348,19 +1386,20 @@
   function updateChips() {
     const d = toEn($('#startDatePicker').val()), today = todayEn();
     const rel = d === today ? 'امروز' : d === addDaysEn(today, 1) ? 'فردا' : d === addDaysEn(today, 2) ? 'پس‌فردا' : '';
-    $('#fcDate').text(rel || (validDate(d) ? fmtDayLong(d) : 'امروز'));
+    $('#fcDate').text(rel || (validDate(d) ? toFa(parseInt(d.split('/')[2], 10)) + ' ' + MONTHS[parseInt(d.split('/')[1], 10) - 1] : 'امروز'));
     $('.fc[data-p="date"]').toggleClass('set', !!d && d !== today);
     const time = $('#taskTime').val();
     $('#fcTime').text(time ? toFa(time) : 'ساعت');
     $('.fc[data-p="time"]').toggleClass('set', !!time);
     // یادآوری فقط وقتی ساعت داری معنی داره
     const r1 = $('#taskRemind').val(), r2 = $('#taskRemind2').val(), sms = $('#taskSms').prop('checked');
-    $('#fcRemBtn').toggle(!!time);
+    $('#fcRemBtn').prop('disabled', !time);   // بدون ساعت کم‌رنگ می‌مونه (غیب نمی‌شه تا چیدمان جابه‌جا نشه)
     if (!time && $('.fp-panel[data-p="rem"]').hasClass('show')) fpClose();
-    $('#fcRem').text((r1 === 'off' ? 'بدون هشدار' : $('#taskRemind option:selected').text()) + (r2 && r2 !== 'off' ? ' +۱' : '') + (sms ? ' 📩' : ''));
-    $('.fc[data-p="rem"]').toggleClass('set', r1 !== '0' || r2 !== 'off' || sms);
-    const rep = $('#repeatType').val(), nDays = $('.day-chip.active').length;
-    $('#fcRep').text((REP_LBL[rep] || 'یک‌بار') + (rep === 'weekly' && nDays ? ` (${toFa(nDays)} روز)` : ''));
+    $('#fcRem').text(time ? (REM_SHORT[r1] || '') : 'یادآوری');
+    $('#fcRemB').text(time ? (r2 && r2 !== 'off' ? '+۱' : '') + (sms ? '📩' : '') : '');
+    $('.fc[data-p="rem"]').toggleClass('set', !!time && (r1 !== '0' || r2 !== 'off' || sms));
+    const rep = $('#repeatType').val();
+    $('#fcRep').text(REP_LBL[rep] || 'یک‌بار');
     $('.fc[data-p="rep"]').toggleClass('set', rep !== 'once');
     const cat = $('#taskCategory').val() || 'personal';
     $('#fcCat').text(CAT_LBL[cat] || '');
@@ -1390,6 +1429,8 @@
     c.modified = Math.max(t.modified || 0, m.at || 0);
     return c;
   }
+  // تسک تکراری که یه روزش حذف شده (skip) یا از یه روز به بعد تموم شده (endDate)
+  const alive = (t, d) => !(t.skip && t.skip.includes(d)) && !(t.endDate && d > t.endDate);
   function occurrencesFor(date) {
     const dayName = getDayName(date);
     const dateVal = parseInt(date.replace(/\//g, ''));
@@ -1397,10 +1438,10 @@
     tasks.forEach(t => {
       const startVal = parseInt(t.startDate.replace(/\//g, ''));
       const key = `${date}_${t.id}`;
-      const isNormalVisible = (dateVal >= startVal) && (t.repeat === 'once' ? dateVal === startVal : t.repeat === 'daily' || (t.repeat === 'weekly' && t.days.includes(dayName)));
+      const isNormalVisible = alive(t, date) && (dateVal >= startVal) && (t.repeat === 'once' ? dateVal === startVal : t.repeat === 'daily' || (t.repeat === 'weekly' && t.days.includes(dayName)));
       if (isNormalVisible && !postponedState[key]) out.push({ t, key, isPostponed: false });
       Object.entries(postponedState).forEach(([pk, pv]) => {
-        if (normalizeDateStr(pv) === date && pk.endsWith(`_${t.id}`)) out.push({ t: movedTask(t, pk), key: pk, isPostponed: true });
+        if (normalizeDateStr(pv) === date && pk.endsWith(`_${t.id}`) && alive(t, pk.split('_')[0])) out.push({ t: movedTask(t, pk), key: pk, isPostponed: true });
       });
     });
     return out;
@@ -1432,12 +1473,12 @@
     if ($('#repeatType').val() !== 'interval') { el.text(''); return; }
     const time = $('#taskTime').val();
     const n = parseInt($('#intervalHours').val(), 10), d = parseInt($('#durationDays').val(), 10);
-    if (!time) { el.text('ساعت اولین دُز رو از بخش «⏰ ساعت» بالا وارد کن'); return; }
-    if (!(n >= 1 && n <= 24) || !(d >= 1 && d <= 60)) { el.text('«هر چند ساعت» بین ۱ تا ۲۴ و «چند روز» بین ۱ تا ۶۰ باشه'); return; }
-    if (Math.ceil(d * 24 / n) > 300) { el.text('تعداد دُزها بیشتر از ۳۰۰ می‌شه؛ بازه رو کوتاه‌تر کن'); return; }
+    if (!time) { el.text('ساعت اولین دُز رو از چیپ ⏰ انتخاب کن'); return; }
+    if (!(n >= 1 && n <= 24) || !(d >= 1 && d <= 60)) { el.text('ساعت بین ۱ تا ۲۴ و روز بین ۱ تا ۶۰'); return; }
+    if (Math.ceil(d * 24 / n) > 300) { el.text('بیشتر از ۳۰۰ دُز می‌شه؛ بازه رو کوتاه‌تر کن'); return; }
     const doses = buildDoses(toEn($('#startDatePicker').val()), time, n, d);
-    const first = doses[0], last = doses[doses.length - 1];
-    el.html(`${toFa(doses.length)} دُز ساخته می‌شه<br>اولی: ${toFa(first.date)} ساعت ${toFa(first.time)}<br>آخری: ${toFa(last.date)} ساعت ${toFa(last.time)}`);
+    const last = doses[doses.length - 1];
+    el.text(`${toFa(doses.length)} دُز، آخری ${fmtDayLong(last.date)} ساعت ${toFa(last.time)}`);   // یک خط تا پنل هم‌اندازه بمونه
   }
 
   /* =====================================================================
