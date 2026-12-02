@@ -34,12 +34,6 @@
     .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 5px; }
     .top-btn { background: var(--card); border: 1px solid var(--border); padding: 8px 12px; border-radius: 12px; cursor: pointer; color: var(--text); font-size: 0.85rem; font-family: 'Vazirmatn'; flex: 1; text-align: center; }
 
-    .pdp-body { border-radius: 24px !important; overflow: hidden !important; box-shadow: 0 20px 40px rgba(99, 102, 241, 0.15) !important; border: none !important; font-family: 'Vazirmatn', sans-serif !important; padding: 10px !important; }
-    .pdp-header { background: var(--primary) !important; color: white !important; border-radius: 15px !important; margin-bottom: 8px; }
-    .pdp-header .title { font-weight: 900 !important; }
-    .pdp-day { border-radius: 12px !important; height: 35px !important; line-height: 35px !important; transition: 0.3s; font-weight: 500; }
-    .pdp-day:not(.not-current):hover { background: var(--primary-light) !important; color: var(--primary); }
-    .pdp-day.selected { background: var(--primary) !important; color: white !important; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.4); }
     
     .user-stats { background: linear-gradient(135deg, #6366f1, #a855f7); color: white; border-radius: 20px; padding: 15px; margin-bottom: 15px; box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3); }
     .level-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -307,6 +301,70 @@
     .seg button.on { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
     body.dark-mode .seg button.on { color: #c7d2fe; }
     #startDateLabel { color: var(--primary); }
+
+    /* ---------- نوار باریک تاریخ ---------- */
+    .hd { gap: 8px; margin: 4px 0 12px; }
+    .dbar { flex: 1; min-width: 0; display: flex; align-items: center; height: 46px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 0 4px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+    .db-nav { flex: none; width: 36px; height: 36px; border: 0; border-radius: 12px; background: none; color: var(--gray); cursor: pointer; padding: 0; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+    .db-nav:active { background: var(--primary-light); color: var(--primary); }
+    .db-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .dbar .hd-date { flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 0 2px; white-space: nowrap; overflow: hidden; }
+    .dbar .hd-date b { display: inline; font-size: .98rem; font-weight: 900; line-height: 46px; color: var(--primary); }
+    .dbar .hd-date span { display: inline; font-size: .8rem; font-weight: 700; color: var(--gray); overflow: hidden; text-overflow: ellipsis; }
+
+    /* ---------- این هفته ---------- */
+    .wk { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 10px 10px 10px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+    .wk-h { display: flex; align-items: center; gap: 8px; padding: 0 6px 6px; font-size: .8rem; }
+    .wk-h b { font-weight: 900; }
+    .wk-h #weekSum { color: var(--gray); font-weight: 700; font-size: .72rem; }
+    .wk .today-btn { margin: 0; padding: 4px 11px; font-size: .7rem; }
+    .wk-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+    .wk-d { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0 6px; border: 0; border-radius: 14px; background: none; color: var(--text); font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .wk-d small { font-size: .64rem; font-weight: 800; color: var(--gray); }
+    .wk-d.today small { color: var(--primary); }
+    .wk-r { --rc: var(--primary); width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--rc) calc(var(--p) * 1%), color-mix(in srgb, var(--gray) 22%, transparent) 0); }
+    .wk-r b { width: 31px; height: 31px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: .82rem; font-weight: 800; }
+    .wk-d.full .wk-r { --rc: var(--success); }
+    .wk-d.miss .wk-r { --rc: var(--warning); }
+    .wk-d.none .wk-r { background: none; }
+    .wk-d.none .wk-r b { color: var(--gray); font-weight: 600; }
+    .wk-d.sel { background: var(--primary-light); }
+    .wk-d.sel .wk-r b { background: var(--primary); color: #fff; }
+    .wk-d.full:not(.sel) .wk-r b { color: var(--success); }
+    .wk-f { margin: 8px 4px 0; padding-top: 9px; border-top: 1px dashed var(--border); font-size: .78rem; font-weight: 700; line-height: 1.7; }
+    .wk-f b { font-weight: 900; color: var(--warning); }
+    .wk-f small { display: block; font-size: .68rem; color: var(--gray); font-weight: 700; }
+    .prog { margin: 0 6px 12px; }
+
+    /* ---------- تقویم شمسی (پنجره‌ی وسط صفحه) ---------- */
+    .datepicker-plot-area { position: fixed !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%); width: min(340px, calc(100vw - 32px)) !important; min-width: 0 !important; padding: 16px 14px 14px !important; border: 0 !important; border-radius: 26px !important; background: var(--card) !important; box-shadow: 0 0 0 100vmax rgba(15,23,42,.5), 0 24px 48px -12px rgba(15,23,42,.4) !important; font-family: 'Vazirmatn', sans-serif !important; animation: dpIn .18s ease-out; }
+    @keyframes dpIn { from { opacity: 0; transform: translate(-50%, -46%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+    .datepicker-plot-area * { color: var(--text) !important; font-family: 'Vazirmatn', sans-serif !important; }
+    /* مثل نوار تاریخ: ماه قبل سمت چپ، ماه بعد سمت راست */
+    .datepicker-plot-area .datepicker-navigator { display: flex !important; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .datepicker-plot-area .datepicker-navigator .pwt-btn-next, .datepicker-plot-area .datepicker-navigator .pwt-btn-prev { flex: none; float: none !important; width: 42px !important; height: 38px !important; line-height: 36px !important; margin: 0 !important; border-radius: 12px !important; background: var(--bg) !important; font-size: 1.3rem !important; font-weight: 700; cursor: pointer; }
+    /* فلش‌ها با CSS کشیده می‌شن؛ علامت متنی ‹ › توی صفحه‌ی فارسی آینه‌ای نشون داده می‌شد */
+    .datepicker-plot-area .datepicker-navigator .pwt-btn-next, .datepicker-plot-area .datepicker-navigator .pwt-btn-prev { position: relative; font-size: 0 !important; }
+    .datepicker-plot-area .datepicker-navigator .pwt-btn-next::before, .datepicker-plot-area .datepicker-navigator .pwt-btn-prev::before { content: ''; position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; border: solid var(--text); border-width: 0 2.5px 2.5px 0; border-radius: 1px; }
+    .datepicker-plot-area .datepicker-navigator .pwt-btn-next::before { transform: translate(-70%, -50%) rotate(-45deg); }
+    .datepicker-plot-area .datepicker-navigator .pwt-btn-prev::before { transform: translate(-30%, -50%) rotate(135deg); }
+    .datepicker-plot-area .datepicker-navigator .pwt-btn-prev { order: 1; }
+    .datepicker-plot-area .datepicker-navigator .pwt-btn-switch { order: 2; flex: 1; float: none !important; width: auto !important; margin: 0 !important; height: 38px !important; line-height: 38px !important; border-radius: 12px !important; font-size: 1rem !important; font-weight: 900 !important; background: none !important; cursor: pointer; }
+    .datepicker-plot-area .datepicker-navigator .pwt-btn-next { order: 3; }
+    .datepicker-plot-area .datepicker-day-view .month-grid-box { margin: 4px 0 !important; }
+    .datepicker-plot-area .datepicker-day-view .month-grid-box .header .header-row-cell { font-size: .74rem !important; font-weight: 800 !important; color: var(--gray) !important; }
+    .datepicker-plot-area .datepicker-day-view .table-days td { height: 42px !important; }
+    .datepicker-plot-area .datepicker-day-view .table-days td span { width: 36px !important; height: 36px !important; line-height: 36px !important; margin: 3px auto !important; border-radius: 50% !important; background: none !important; border: 0 !important; text-shadow: none !important; font-size: .9rem !important; font-weight: 600; cursor: pointer; transition: background .15s; }
+    .datepicker-plot-area .datepicker-day-view .table-days td span:hover { background: var(--primary-light) !important; }
+    .datepicker-plot-area .datepicker-day-view .table-days td span.other-month { opacity: .3; }
+    .datepicker-plot-area .datepicker-day-view .table-days td.today span { box-shadow: inset 0 0 0 1.5px var(--primary); color: var(--primary) !important; font-weight: 900; }
+    .datepicker-plot-area .datepicker-day-view .table-days td.selected span { background: var(--primary) !important; color: #fff !important; font-weight: 900; box-shadow: 0 6px 14px -6px var(--primary); }
+    .datepicker-plot-area .datepicker-year-view .year-item, .datepicker-plot-area .datepicker-month-view .month-item { border-radius: 14px !important; background: none !important; font-weight: 700; cursor: pointer; }
+    .datepicker-plot-area .datepicker-year-view .year-item:hover, .datepicker-plot-area .datepicker-month-view .month-item:hover { background: var(--primary-light) !important; }
+    .datepicker-plot-area .datepicker-year-view .year-item.selected, .datepicker-plot-area .datepicker-month-view .month-item.selected { background: var(--primary) !important; color: #fff !important; }
+    .datepicker-plot-area .toolbox { display: flex !important; justify-content: center; margin-top: 8px !important; }
+    .datepicker-plot-area .toolbox .pwt-btn-today { float: none !important; width: auto !important; margin: 0 auto !important; height: 38px !important; line-height: 38px !important; padding: 0 20px !important; border-radius: 12px !important; background: var(--primary-light) !important; color: var(--primary) !important; font-size: .82rem !important; font-weight: 800 !important; cursor: pointer; }
+    body.dark-mode .datepicker-plot-area .toolbox .pwt-btn-today { color: #c7d2fe !important; }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
   </style>
 </head>
@@ -314,22 +372,27 @@
 
 <div class="container">
   <header class="hd">
-    <button class="hd-nav" onclick="changeDate(-1)" aria-label="روز قبل">›</button>
-    <div class="hd-date">
-      <b id="hdDay">امروز</b>
-      <span id="hdDate"></span>
-      <input type="text" id="viewDatePicker" readonly aria-label="انتخاب تاریخ">
+    <div class="dbar">
+      <button class="db-nav" onclick="changeDate(1)" aria-label="روز بعد"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div class="hd-date">
+        <b id="hdDay">امروز</b><span id="hdDate"></span>
+        <input type="text" id="viewDatePicker" readonly aria-label="انتخاب تاریخ">
+      </div>
+      <button class="db-nav" onclick="changeDate(-1)" aria-label="روز قبل"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     </div>
-    <button class="hd-nav" onclick="changeDate(1)" aria-label="روز بعد">‹</button>
-    <span class="hd-sp"></span>
     <button class="hd-ic" onclick="openNotes()" aria-label="یادداشت‌ها">📝<i id="notesCount"></i></button>
     <button class="hd-ic" onclick="openSheet('menuSheet')" aria-label="تنظیمات">⚙️<i id="menuDot" class="dot"></i></button>
   </header>
-  <button id="todayBtn" class="today-btn" onclick="goToday()">↩ برگرد به امروز</button>
+
+  <!-- این هفته: هر روز یه حلقه‌ی درصد انجام؛ زیرش زنجیره‌ی روزهای کامل -->
+  <section class="wk">
+    <div class="wk-h"><b>این هفته</b><span id="weekSum"></span><span class="hd-sp"></span><button id="todayBtn" class="today-btn" onclick="goToday()">↩ امروز</button></div>
+    <div class="wk-days" id="weekStrip"></div>
+    <div class="wk-f" id="streakLine"></div>
+  </section>
 
   <div class="prog">
     <div class="prog-row"><span id="progCount">۰ از ۰ تسک</span><span id="progPercent">۰٪</span></div>
-    <div class="p-bar-bg"><div id="dailyProgressBar" class="p-bar-fill"></div></div>
     <div id="motivationBox"></div>
   </div>
 
@@ -348,20 +411,6 @@
   <div id="taskList"></div>
 
   <div class="folds">
-    <details class="fold" id="foldWeek">
-      <summary>📊 مرور هفته</summary>
-      <div class="fold-in"><span id="weekDateRange" class="card-subtitle" style="color: var(--primary); font-weight: 800;">بازه زمانی...</span>
-    
-    <div class="week-nav-container">
-      <button class="week-nav-btn" onclick="changeAnalysisWeek(-7)">◀ هفته قبل</button>
-      <button class="week-nav-btn" onclick="resetAnalysisWeek()" style="color: var(--text);">هفته جاری</button>
-      <button class="week-nav-btn" onclick="changeAnalysisWeek(7)">هفته بعد ▶</button>
-    </div>
-
-    <div id="weekStats" style="font-size: 0.8rem; color: var(--text); margin-bottom: 12px; font-weight: 700; text-align: center;"></div>
-    <div class="week-grid" id="weekGridContainer"></div>
-      </div>
-    </details>
     <details class="fold" id="foldNote">
       <summary>📝 یادداشت این روز</summary>
       <div class="fold-in"><div style="display: flex; justify-content: space-around; margin: 10px 0 15px 0;">
@@ -374,14 +423,6 @@
     <textarea id="dailyNote" placeholder="دلیل عدم انجام برنامه‌ها یا اتفاقات خوب امروز..."></textarea>
     <button class="btn" style="height: 38px; font-size: 0.85rem; background: var(--gray);" onclick="saveDailyNote()">ذخیره یادداشت و مود</button>
     <button class="btn" style="height: 38px; font-size: 0.85rem; background: var(--primary-light); color: var(--primary); margin-top: 8px;" onclick="openNotes(normalizeDateStr($('#viewDatePicker').val()))">📖 همه‌ی یادداشت‌ها و جستجو</button>
-      </div>
-    </details>
-    <details class="fold" id="foldLevel">
-      <summary>🏆 پایبندی و سطح</summary>
-      <div class="fold-in">
-        <div class="level-row"><span style="font-weight: 900;">سطح <span id="userLevel">۱</span></span><span id="commitmentText" style="font-size: 0.8rem; color: var(--gray); font-weight: 700;">۰ روز پایبندی</span></div>
-        <div class="xp-bar-bg"><div id="xpBar" class="xp-bar-fill" style="width: 0%"></div></div>
-        <p class="notif-note" style="margin: 10px 0 0;">هر ۷ روزی که همه‌ی تسک‌هات رو کامل بزنی، یک سطح بالا می‌ری.</p>
       </div>
     </details>
   </div>
@@ -594,7 +635,6 @@
     
   let editId = null;
   let currentFilter = 'all';
-  let analysisOffset = 0; 
 
   const successMessages = ["دمت گرم! عالی پیش میری 🌟", "تو داری تبدیل می‌شی به آدمی که به خودش قول می‌ده و عمل می‌کنه 🔥", "یک قدم دیگه به هدف نزدیک‌تر شدی 💪", "استمرار تو، آینده‌ت رو می‌سازه 🌱", "فوق‌العاده‌ای! این یعنی انضباط واقعی 💎", "تیک زدن همه تسک‌ها حس قدرت می‌ده، نه؟ 🚀", "برنده کسیه که وقتی خسته‌ست هم ادامه می‌ده! 🏆", "تو قهرمان امروز خودت بودی! ✨", "نظم یعنی آزادی؛ و تو امروز آزاد بودی 🕊️", "این لیستِ تیک خورده، زیباترین نقاشی دنیاست! 🎨"];
   const failMessages = ["امروز کامل نشد، ولی فردا یه بوم سفیده 🎨", "یه لغزش کوچیک فدای سرت؛ مهم اینه فردا برگردی 💙", "یادت نره چرا شروع کردی؛ فردا جبران کن 🌙", "کمال‌گرا نباش، مهم اینه که تلاش کردی 🌧️", "شکست یعنی فرصت دوباره برای شروع هوشمندانه‌تر 💎", "هر شب، فرصتی برای تولد دوباره در صبح فرداست 🌅", "گاهی لازمه بایستی تا نفس بگیری، اما فردا دوباره بدو 🏃‍♂️", "اشکالی نداره، تعهد یه مسابقه‌ست نه یک سرعت ۱۰۰ متر! 🏁", "اشتباهاتت رو ببخش، اما فردا رو جدی‌تر بگیر 🔥", "فردا همون روزیه که قراره بترکونی! 🚀"];
@@ -612,7 +652,10 @@
   }
 
   $(document).ready(function() {
-    const opt = { format: 'YYYY/MM/DD', autoClose: true, initialValue: true, onSelect: function() { renderTasks(); updateStartDateLabel(); loadDailyNote(); updateIntervalPreview(); } };
+    const opt = { format: 'YYYY/MM/DD', autoClose: true, initialValue: true,
+      toolbox: { enabled: true, calendarSwitch: { enabled: false }, submitButton: { enabled: false }, todayButton: { enabled: true, text: { fa: 'برو به امروز' } } },
+      navigator: { text: { btnNextText: '›', btnPrevText: '‹' } },
+      onSelect: function() { renderTasks(); updateStartDateLabel(); loadDailyNote(); updateIntervalPreview(); } };
     $("#startDatePicker").persianDatepicker(opt);
     $("#viewDatePicker").persianDatepicker(opt);
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
@@ -687,8 +730,6 @@
     loadDailyNote(); renderTasks();
   }
 
-  function changeAnalysisWeek(days) { analysisOffset += days; renderWeekAnalysis(); }
-  function resetAnalysisWeek() { analysisOffset = 0; renderWeekAnalysis(); }
 
   function setMood(m) {
     $('.mood-btn').removeClass('active');
@@ -830,41 +871,55 @@
         if (dayPast && dayAll.length > 0) $('#motivationBox').text(pick(failMessages)).show(); else $('#motivationBox').text('').hide();
     }
 
-    $('#dailyProgressBar').css('width', percent + '%');
     $('.prog').toggle(dayAll.length > 0);
     $('#progPercent').text(percent > 0 ? toFa(percent) + '٪' : '');
     $('#progCount').text(!dayAll.length ? 'برنامه‌ای برای این روز نیست' : dayDone === dayAll.length ? 'همه‌ی کارها انجام شد ✓' : dayDone === 0 ? `${toFa(dayAll.length)} کار برای این روز` : `${toFa(dayDone)} از ${toFa(dayAll.length)} کار انجام شد`);
     if (visibleItems.length === 0) container.append(`<div class="empty">${dayAll.length ? 'چیزی با این فیلتر پیدا نشد' : '<b>این روز خالیه</b><span>یک کار اضافه کن تا شروع بشه</span><button onclick="openAdd()">+ کار جدید</button>'}</div>`);
-    updateCommitmentUI();
     renderWeekAnalysis();
     scheduleNtfySync(); scheduleSmsSync();
   }
 
+  const dayStat = d => { const occ = occurrencesFor(d); return { n: occ.length, done: occ.filter(i => completedState[i.key]).length }; };
+
+  // نوار «این هفته»: هفته‌ی روزی که داری می‌بینی؛ حلقه‌ی هر روز = درصد انجام، تپ = رفتن به اون روز
   function renderWeekAnalysis() {
-    const container = $('#weekGridContainer').empty();
-    const todayViewDate = normalizeDateStr($("#viewDatePicker").val());
-    const dateParts = todayViewDate.split('/').map(Number);
-    let saturday = new persianDate(dateParts).startOf('week').add('days', analysisOffset);
-    let friday = new persianDate(saturday.toArray()).add('days', 6);
-    $('#weekDateRange').text(`از شنبه ${toFa(saturday.format('YYYY/MM/DD'))} تا جمعه ${toFa(friday.format('YYYY/MM/DD'))}`);
-    let weekDone = 0, weekTotal = 0;
-    const dayNamesShort = ['ش', '۱ش', '۲ش', '۳ش', '۴ش', '۵ش', 'ج'];
+    const view = normalizeDateStr($("#viewDatePicker").val()), today = todayEn();
+    const sat = new persianDate(view.split('/').map(Number)).startOf('week');
+    const names = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+    let html = '', wDone = 0, wAll = 0;
     for (let i = 0; i < 7; i++) {
-      let loopDay = new persianDate(saturday.toArray()).add('days', i);
-      let dn = toEn(loopDay.format('YYYY/MM/DD'));
-      const occ = occurrencesFor(dn);
-      const dayTasks = occ.length, dayDone = occ.filter(i => completedState[i.key]).length;
-      let statusClass = 'status-none';
-      if (dayTasks > 0) {
-        if (dayDone === dayTasks) statusClass = 'status-perfect';
-        else if (dayDone > 0) statusClass = 'status-partial';
-        else statusClass = 'status-empty';
-      }
-      weekDone += dayDone; weekTotal += dayTasks;
-      container.append(`<div class="week-day"><div class="day-status ${statusClass}"></div>${dayNamesShort[i]}</div>`);
+      const d = toEn(new persianDate(sat.toArray()).add('days', i).format('YYYY/MM/DD'));
+      const s = dayStat(d), p = s.n ? Math.round(s.done / s.n * 100) : 0;
+      wDone += s.done; wAll += s.n;
+      const cls = (d === view ? ' sel' : '') + (d === today ? ' today' : '') + (!s.n ? ' none' : p === 100 ? ' full' : d < today ? ' miss' : '');
+      html += `<button class="wk-d${cls}" onclick="goDate('${d}')"><small>${d === today ? 'امروز' : names[i]}</small><span class="wk-r" style="--p:${p}"><b>${toFa(parseInt(d.split('/')[2], 10))}</b></span></button>`;
     }
-    $('#weekStats').text(`تحلیل هفته: ${toFa(weekDone)} تیک موفق از ${toFa(weekTotal)} برنامه`);
+    $('#weekStrip').html(html);
+    $('#weekSum').text(wAll ? `${toFa(wDone)} از ${toFa(wAll)} کار` : '');
+    const st = streakStats();
+    $('#streakLine').html((st.cur ? `🔥 <b>${toFa(st.cur)} روز</b> پشت‌سرهم همه‌ی کارها رو زدی` : '🌱 امروز رو کامل کن تا زنجیره‌ات شروع بشه')
+      + (st.best ? `<small>رکورد: ${toFa(st.best)} روز · این ماه: ${toFa(st.month)} روز کامل</small>` : ''));
   }
+
+  // «روز کامل» = روزی که کار داشته و همه‌اش تیک خورده. روزهای بی‌کار زنجیره رو نمی‌شکنن.
+  // امروز اگه هنوز کامل نشده زنجیره رو نمی‌شکنه (روز تموم نشده).
+  function streakStats() {
+    const today = todayEn(), ym = today.slice(0, 8);
+    const first = tasks.reduce((m, t) => (t.startDate && t.startDate < m ? t.startDate : m), today);
+    let cur = 0, best = 0, run = 0, broken = false, month = 0;
+    for (let d = addDaysEn(today, -1), i = 0; d >= first && i < 400; d = addDaysEn(d, -1), i++) {
+      const s = dayStat(d);
+      if (!s.n) continue;
+      if (s.done === s.n) { run++; if (d.startsWith(ym)) month++; }
+      else { if (!broken) { cur = run; broken = true; } best = Math.max(best, run); run = 0; }
+    }
+    if (!broken) cur = run;
+    best = Math.max(best, run);
+    const t = dayStat(today);
+    if (t.n && t.done === t.n) { cur++; month++; }
+    return { cur, best: Math.max(best, cur), month };
+  }
+  function goDate(d) { $('#viewDatePicker').val(toFa(d)); loadDailyNote(); renderTasks(); }
 
   function saveTask() {
     const title = $('#taskTitle').val().trim();
@@ -1182,8 +1237,9 @@
   function updateHeader(date) {
     const parts = date.split('/').map(Number);
     const isToday = date === todayEn();
-    $('#hdDay').text(isToday ? 'امروز' : getDayName(date));
-    $('#hdDate').text((isToday ? getDayName(date) + '، ' : '') + toFa(parts[2]) + ' ' + MONTHS[parts[1] - 1] + (parts[0] !== parseInt(todayEn().split('/')[0], 10) ? ' ' + toFa(parts[0]) : ''));
+    const rel = isToday ? 'امروز' : date === addDaysEn(todayEn(), 1) ? 'فردا' : date === addDaysEn(todayEn(), -1) ? 'دیروز' : '';
+    $('#hdDay').text(rel || getDayName(date));
+    $('#hdDate').text((rel ? getDayName(date) + ' ' : '') + toFa(parts[2]) + ' ' + MONTHS[parts[1] - 1] + (parts[0] !== parseInt(todayEn().split('/')[0], 10) ? ' ' + toFa(parts[0]) : ''));
     $('#todayBtn').toggle(!isToday);
   }
   function goToday() { $('#viewDatePicker').val(toFa(todayEn())); loadDailyNote(); renderTasks(); }
@@ -1236,11 +1292,6 @@
     updateIntervalPreview();
   }
   function updateStartDateLabel() { $('#startDateLabel').text(getDayName($('#startDatePicker').val())); }
-  function updateCommitmentUI() {
-    const total = perfectDays.length, level = Math.floor(total/7)+1, days = total%7;
-    $('#userLevel').text(toFa(level)); $('#commitmentText').text(`${toFa(Math.floor(total/7))} هفته و ${toFa(days)} روز پایبندی`);
-    $('#xpBar').css('width', (days/7*100)+'%');
-  }
   function resetForm() { editId = null; $('#taskTitle, #taskTags, #taskTime').val(''); $('#taskRemind').val('0'); $('#taskRemind2').val('off'); $('#taskSms').prop('checked', false); $('#repeatType').val('once'); $('#taskPriority').val('low'); segSync(); $('.day-chip').removeClass('active'); $('#form-card').removeClass('edit-mode'); $('#saveBtn').text('افزودن به لیست'); $('#cancelBtn').hide(); $('#form-title').text('برنامه جدید'); $('#moreOpts').prop('open', false); toggleDays(); closeSheet(); }
 
   /* =====================================================================
