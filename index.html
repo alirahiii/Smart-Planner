@@ -18,14 +18,14 @@
     @font-face { font-family: 'Vazirmatn'; src: url('lib/Vazirmatn.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
 
     :root {
-      --primary: #6366f1; --primary-light: #eef2ff; --primary-ink: #4f46e5; --bg: #f4f5fb; --card: #ffffff; --text: #1e293b;
+      --primary: #6366f1; --primary-light: #eef2ff; --bg: #f8fafc; --card: #ffffff; --text: #1e293b;
       --success: #10b981; --warning: #f59e0b; --danger: #ef4444; --gray: #64748b;
       --work-color: #3b82f6; --personal-color: #14b8a6; --study-color: #8b5cf6;
       --border: #e2e8f0;
     }
 
     body.dark-mode {
-      --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --border: #334155; --gray: #94a3b8; --primary-light: #312e81; --primary-ink: #c7d2fe;
+      --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --border: #334155; --gray: #94a3b8; --primary-light: #312e81;
     }
 
     body { font-family: 'Vazirmatn', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 15px; direction: rtl; transition: background 0.3s; }
@@ -300,6 +300,13 @@
     .alerts-card.flat { background: var(--bg); border: 1px solid var(--border); border-radius: 18px; margin: 12px 0 0; }
     .alerts-card.flat .sub-card { background: var(--card); }
     .datepicker-container { z-index: 100000 !important; }
+    .cdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+    .tab.active .cdot { box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+    .seg { display: flex; gap: 6px; margin-bottom: 12px; }
+    .seg button { flex: 1; min-height: 42px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit; font-size: .8rem; font-weight: 700; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s, border-color .15s, color .15s; }
+    .seg button.on { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    body.dark-mode .seg button.on { color: #c7d2fe; }
+    #startDateLabel { color: var(--primary); }
     input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
   </style>
 </head>
@@ -330,9 +337,9 @@
     <button class="tab srch" id="srchBtn" onclick="toggleSearch()" aria-label="جستجو">🔍</button>
     <div class="filter-tabs" id="categoryFilters">
       <div class="tab active" data-filter="all" onclick="filterBy('all', this)">همه <span id="cnt-all" class="tab-badge">۰</span></div>
-      <div class="tab" data-filter="work" onclick="filterBy('work', this)">💼 کاری <span id="cnt-work" class="tab-badge">۰</span></div>
-      <div class="tab" data-filter="personal" onclick="filterBy('personal', this)">🏠 شخصی <span id="cnt-personal" class="tab-badge">۰</span></div>
-      <div class="tab" data-filter="study" onclick="filterBy('study', this)">📚 آموزشی <span id="cnt-study" class="tab-badge">۰</span></div>
+      <div class="tab" data-filter="work" onclick="filterBy('work', this)"><i class="cdot" style="--c: var(--work-color)"></i>کاری <span id="cnt-work" class="tab-badge">۰</span></div>
+      <div class="tab" data-filter="personal" onclick="filterBy('personal', this)"><i class="cdot" style="--c: var(--personal-color)"></i>شخصی <span id="cnt-personal" class="tab-badge">۰</span></div>
+      <div class="tab" data-filter="study" onclick="filterBy('study', this)"><i class="cdot" style="--c: var(--study-color)"></i>آموزشی <span id="cnt-study" class="tab-badge">۰</span></div>
     </div>
   </div>
   <input type="text" id="searchInput" class="srch-in" placeholder="جستجو در عنوان یا توضیحات..." oninput="renderTasks()">
@@ -390,26 +397,26 @@
     <h2 id="form-title">برنامه جدید</h2>
     <input type="text" id="taskTitle" class="big-in" placeholder="چه کاری باید انجام بشه؟" autocomplete="off">
     <div class="row2">
+      <div><label class="mini-label" for="startDatePicker">روز <span id="startDateLabel"></span></label><input type="text" id="startDatePicker" readonly style="text-align: center; color: var(--primary); font-weight: 800; cursor:pointer;"></div>
       <div><label class="mini-label" for="taskTime">ساعت (اختیاری)</label><input type="time" id="taskTime" oninput="updateIntervalPreview()" style="text-align: center;"></div>
-      <div><label class="mini-label" for="taskCategory">دسته</label><select id="taskCategory">
-        <option value="personal">🏠 شخصی</option>
-        <option value="work">💼 کاری</option>
-        <option value="study">📚 آموزشی</option>
-      </select></div>
     </div>
-    
 
-
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-      <select id="repeatType" onchange="toggleDays()">
-        <option value="once">فقط امروز</option>
-        <option value="daily">هر روز</option>
-        <option value="weekly">روزهای خاص هفته</option>
-        <option value="interval">💊 دوره‌ای</option>
-      </select>
-      <input type="text" id="startDatePicker" readonly style="text-align: center; color: var(--primary); font-weight: 800; cursor:pointer;">
+    <span class="mini-label">دسته</span>
+    <input type="hidden" id="taskCategory" value="personal">
+    <div class="seg" data-for="taskCategory">
+      <button type="button" data-v="personal"><i class="cdot" style="--c: var(--personal-color)"></i>شخصی</button>
+      <button type="button" data-v="work"><i class="cdot" style="--c: var(--work-color)"></i>کاری</button>
+      <button type="button" data-v="study"><i class="cdot" style="--c: var(--study-color)"></i>آموزشی</button>
     </div>
-    <p id="startDateLabel" style="text-align:center; font-size:0.7rem; color:var(--gray); margin-top:-5px; margin-bottom:10px; font-weight:900;"></p>
+
+    <span class="mini-label">تکرار</span>
+    <input type="hidden" id="repeatType" value="once">
+    <div class="seg" data-for="repeatType" data-cb="toggleDays">
+      <button type="button" data-v="once">یک‌بار</button>
+      <button type="button" data-v="daily">هر روز</button>
+      <button type="button" data-v="weekly">هفتگی</button>
+      <button type="button" data-v="interval">💊 دارو</button>
+    </div>
 
     <div id="intervalBox" class="interval-box">
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
@@ -439,12 +446,13 @@
       <summary>توضیحات، یادآوری و پیامک</summary>
       <div class="more-in">
     <textarea id="taskTags" placeholder="توضیحات (اختیاری): جزئیات، لینک، یادآوری برای خودت…" style="height:68px; min-height:68px; margin-bottom:10px;"></textarea>
-    <label class="mini-label" for="taskPriority">اولویت (فقط ترتیب کارهای بدون ساعت رو تعیین می‌کنه)</label>
-    <select id="taskPriority">
-        <option value="low">🟢 عادی</option>
-        <option value="medium">🟡 مهم</option>
-        <option value="high">🔴 خیلی فوری</option>
-      </select>
+    <span class="mini-label">اولویت (فقط ترتیب کارهای بدون ساعت رو تعیین می‌کنه)</span>
+    <input type="hidden" id="taskPriority" value="low">
+    <div class="seg" data-for="taskPriority">
+      <button type="button" data-v="low">عادی</button>
+      <button type="button" data-v="medium">مهم</button>
+      <button type="button" data-v="high">خیلی فوری</button>
+    </div>
     <div class="rem-box">
       <div class="rem-title">🔔 یادآوری (فقط وقتی ساعت داری)</div>
     <div style="display: grid; grid-template-columns: 1fr; gap: 8px;">
@@ -616,6 +624,7 @@
 
     updateStartDateLabel();
     $('.day-chip').click(function() { $(this).toggleClass('active'); });
+    segSync();
     loadDailyNote();
     renderTasks();
     updateIntervalPreview();
@@ -739,7 +748,6 @@
     $('#cnt-study').text(toFa(counts.study));
     $('.tab-badge').each(function () { $(this).toggle($(this).text() !== toFa(0)); });
 
-    const catLabel = { personal: '🏠 شخصی', work: '💼 کاری', study: '📚 آموزشی' };
     const prioRank = { high: 0, medium: 1, low: 2 };
     const now0 = new Date(); const nowMin0 = now0.getHours() * 60 + now0.getMinutes();
     const isToday = date === todayEn(); const isPast = dateVal < parseInt(todayEn().replace(/\//g, ''));
@@ -771,7 +779,7 @@
         const ico = ((t.remind && t.remind !== 'off') || (t.remind2 && t.remind2 !== 'off') ? '🔔' : '') + (t.sms ? '📩' : '');
         pill = `<div class="tc-pill ${cls}"><b>${toFa(t.time)}</b>${sub ? `<small>${sub}</small>` : ''}${ico ? `<small class="tc-ico2">${ico}</small>` : ''}</div>`;
       }
-      let chips = `<span class="tc-chip cat">${catLabel[t.category] || ''}</span>`;
+      let chips = '';   // دسته از رنگ کارت معلومه؛ چیپ فقط برای دُز و انتقال
       if (t.courseId) chips += `<span class="tc-chip med">💊 دُز ${toFa(t.dose)} از ${toFa(t.doseTotal)}</span>`;
       if (item.isPostponed && origDate !== date) chips += `<span class="tc-chip moved">↪ از ${esc(toEn(new persianDate(origDate.split('/').map(Number)).format('D MMMM')).replace(/\d+/g, x => toFa(x)))}</span>`;
       const open = openCards[item.key] ? ' open' : '';
@@ -782,7 +790,7 @@
             <div class="tc-body">
               <div class="tc-title">${esc(t.title)}</div>
               ${(t.tags || '').trim() ? `<div class="tc-desc">${esc(t.tags.trim())}</div>` : ''}
-              <div class="tc-chips">${chips}</div>
+              ${chips ? `<div class="tc-chips">${chips}</div>` : ''}
             </div>
             ${pill}
           </div>
@@ -898,7 +906,7 @@
     const t = tasks.find(x => x.id === id);
     if (!t) return;
     editId = id;
-    $('#taskTitle').val(t.title); $('#taskTags').val(t.tags || ''); $('#taskCategory').val(t.category); $('#taskPriority').val(t.priority); $('#repeatType').val(t.repeat);
+    $('#taskTitle').val(t.title); $('#taskTags').val(t.tags || ''); $('#taskCategory').val(t.category || 'personal'); $('#taskPriority').val(t.priority || 'low'); $('#repeatType').val(t.repeat || 'once'); segSync();
     $('#startDatePicker').val(toFa(t.startDate)); updateStartDateLabel();
     $('#taskTime').val(t.time || ''); $('#taskRemind').val(t.time && t.remind !== undefined ? t.remind : '0'); $('#taskRemind2').val(t.time && t.remind2 !== undefined ? t.remind2 : 'off'); $('#taskSms').prop('checked', !!(t.time && t.sms));
     $('.day-chip').removeClass('active');
@@ -1207,6 +1215,20 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
   $(document).on('keydown', '#taskTitle', e => { if (e.key === 'Enter') { e.preventDefault(); saveTask(); } });
 
+  // دکمه‌های کنار هم (دسته/تکرار/اولویت): مقدار توی یه input مخفی با همون id قبلی می‌مونه
+  function segSync() {
+    $('.seg').each(function () {
+      const v = $('#' + $(this).attr('data-for')).val();
+      $(this).children('button').each((i, b) => $(b).toggleClass('on', $(b).attr('data-v') === v));
+    });
+  }
+  $(document).on('click', '.seg button', function () {
+    const seg = $(this).parent(), cb = seg.attr('data-cb');
+    $('#' + seg.attr('data-for')).val($(this).attr('data-v'));
+    segSync();
+    if (cb) window[cb]();
+  });
+
   function toggleDays() {
     const r = $('#repeatType').val();
     $('#daysGrid').css('display', r === 'weekly' ? 'grid' : 'none');
@@ -1219,7 +1241,7 @@
     $('#userLevel').text(toFa(level)); $('#commitmentText').text(`${toFa(Math.floor(total/7))} هفته و ${toFa(days)} روز پایبندی`);
     $('#xpBar').css('width', (days/7*100)+'%');
   }
-  function resetForm() { editId = null; $('#taskTitle, #taskTags, #taskTime').val(''); $('#taskRemind').val('0'); $('#taskRemind2').val('off'); $('#taskSms').prop('checked', false); $('.day-chip').removeClass('active'); $('#form-card').removeClass('edit-mode'); $('#saveBtn').text('افزودن به لیست'); $('#cancelBtn').hide(); $('#form-title').text('برنامه جدید'); $('#moreOpts').prop('open', false); toggleDays(); closeSheet(); }
+  function resetForm() { editId = null; $('#taskTitle, #taskTags, #taskTime').val(''); $('#taskRemind').val('0'); $('#taskRemind2').val('off'); $('#taskSms').prop('checked', false); $('#repeatType').val('once'); $('#taskPriority').val('low'); segSync(); $('.day-chip').removeClass('active'); $('#form-card').removeClass('edit-mode'); $('#saveBtn').text('افزودن به لیست'); $('#cancelBtn').hide(); $('#form-title').text('برنامه جدید'); $('#moreOpts').prop('open', false); toggleDays(); closeSheet(); }
 
   /* =====================================================================
      تسک‌های یک روز (هم عادی هم انتقالی) — renderTasks و هشدارها از همین استفاده می‌کنن
