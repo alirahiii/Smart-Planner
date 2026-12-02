@@ -18,14 +18,14 @@
     @font-face { font-family: 'Vazirmatn'; src: url('lib/Vazirmatn.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
 
     :root {
-      --primary: #6366f1; --primary-light: #eef2ff; --bg: #f8fafc; --card: #ffffff; --text: #1e293b;
+      --primary: #6366f1; --primary-light: #eef2ff; --primary-ink: #4f46e5; --bg: #f4f5fb; --card: #ffffff; --text: #1e293b;
       --success: #10b981; --warning: #f59e0b; --danger: #ef4444; --gray: #64748b;
       --work-color: #3b82f6; --personal-color: #14b8a6; --study-color: #8b5cf6;
       --border: #e2e8f0;
     }
 
     body.dark-mode {
-      --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --border: #334155; --gray: #94a3b8; --primary-light: #312e81;
+      --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --border: #334155; --gray: #94a3b8; --primary-light: #312e81; --primary-ink: #c7d2fe;
     }
 
     body { font-family: 'Vazirmatn', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 15px; direction: rtl; transition: background 0.3s; }
@@ -229,19 +229,277 @@
     .switch-row { display: flex; gap: 10px; align-items: center; margin: 4px 0 2px; font-weight: 700; font-size: 0.82rem; cursor: pointer; padding: 6px 2px; }
     .switch-row small { font-weight: 500; color: var(--gray); }
     .notif-note { font-size: 0.68rem; color: var(--gray); text-align: center; margin: 0 0 14px; line-height: 1.7; }
+
+    /* ================= صفحه‌ی اصلی v3: «امروز اول» ================= */
+    body { padding: 10px 15px 0; }
+    .container { padding-bottom: 104px; }
+    .hd { display: flex; align-items: center; gap: 6px; margin: 4px 0 10px; }
+    .hd-date { position: relative; padding: 2px 6px; min-width: 0; }
+    .hd-date b { display: block; font-size: 1.5rem; font-weight: 900; line-height: 1.35; }
+    .hd-date span { display: block; font-size: .8rem; color: var(--gray); font-weight: 700; }
+    .hd-date input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; border: 0; }
+    .hd-nav { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: var(--gray); font-size: 1.3rem; line-height: 1; padding: 0 0 3px; cursor: pointer; font-family: inherit; }
+    .hd-nav:active, .hd-ic:active { background: var(--primary-light); }
+    .hd-sp { flex: 1; }
+    .hd-ic { position: relative; flex: none; width: 42px; height: 42px; border-radius: 14px; border: 1px solid var(--border); background: var(--card); font-size: 1.05rem; cursor: pointer; padding: 0; }
+    .hd-ic i:empty { display: none; }
+    .hd-ic i { position: absolute; top: -5px; left: -5px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: var(--primary); color: #fff; font-style: normal; font-size: .6rem; font-weight: 800; line-height: 17px; }
+    .hd-ic i.dot { display: none; top: 7px; left: 7px; min-width: 0; width: 9px; height: 9px; padding: 0; background: var(--danger); border: 2px solid var(--card); box-sizing: content-box; border-radius: 50%; }
+    .today-btn { display: none; margin: -2px 0 10px 6px; padding: 6px 13px; border: 0; border-radius: 20px; background: var(--primary-light); color: var(--primary); font-family: inherit; font-size: .75rem; font-weight: 800; cursor: pointer; }
+    .prog { margin: 2px 2px 14px; }
+    .prog-row { display: flex; justify-content: space-between; font-size: .78rem; font-weight: 800; color: var(--gray); margin-bottom: 7px; }
+    .prog .p-bar-bg { height: 7px; }
+    #motivationBox { margin: 8px 0 0; padding: 0; min-height: 0; background: none; text-align: right; font-size: .78rem; color: var(--gray); font-weight: 600; line-height: 1.8; }
+    .bar { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .filter-tabs { flex: 1; display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; }
+    .filter-tabs::-webkit-scrollbar { display: none; }
+    .tab { background: var(--card); border: 1px solid var(--border); }
+    .tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .tab.srch { flex: none; padding: 6px 11px; }
+    .tab-badge { background: rgba(100,116,139,.16); color: var(--gray); font-weight: 800; }
+    .tab.active .tab-badge { background: rgba(255,255,255,.25); color: #fff; }
+    .srch-in { display: none; border-radius: 20px; margin-bottom: 10px; }
+    .srch-in.show { display: block; }
+    .empty { text-align: center; padding: 34px 10px 20px; color: var(--gray); font-size: .8rem; }
+    .empty b { display: block; font-size: 1.05rem; color: var(--text); margin-bottom: 4px; }
+    .empty span { display: block; margin-bottom: 14px; }
+    .empty button { font-family: inherit; font-weight: 800; font-size: .85rem; border: 0; border-radius: 22px; padding: 10px 22px; background: var(--primary); color: #fff; cursor: pointer; }
+    .folds { margin-top: 22px; }
+    .fold { background: var(--card); border: 1px solid var(--border); border-radius: 18px; margin-bottom: 8px; overflow: hidden; }
+    .fold > summary { list-style: none; cursor: pointer; padding: 14px 16px; font-weight: 800; font-size: .88rem; display: flex; align-items: center; justify-content: space-between; }
+    .fold > summary::-webkit-details-marker { display: none; }
+    .fold > summary::after { content: '▾'; color: var(--gray); transition: transform .2s; }
+    .fold[open] > summary::after { transform: rotate(180deg); }
+    .fold-in { padding: 0 16px 16px; }
+    .fab { position: fixed; z-index: 40; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); left: max(18px, calc(50% - 250px + 18px)); width: 60px; height: 60px; border-radius: 50%; border: 0; background: var(--primary); color: #fff; font-size: 2.1rem; font-weight: 300; line-height: 1; padding: 0 0 4px; cursor: pointer; box-shadow: 0 12px 26px -8px rgba(99,102,241,.75); -webkit-tap-highlight-color: transparent; transition: transform .15s; }
+    .fab:active { transform: scale(.92); }
+    body.sh-open .fab, body.np-open .fab { display: none; }
+    body.sh-open { overflow: hidden; }
+
+    .sheet { position: fixed; inset: 0; z-index: 70; display: none; }
+    .sheet.show { display: block; }
+    .sheet-bg { position: absolute; inset: 0; background: rgba(15,23,42,.5); animation: shFade .2s ease; }
+    .sheet-panel { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 500px; max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--card); border-radius: 26px 26px 0 0; padding: 10px 18px calc(22px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; animation: shUp .28s cubic-bezier(.2,.8,.2,1); }
+    @keyframes shUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes shFade { from { opacity: 0; } to { opacity: 1; } }
+    .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--border); margin: 0 auto 12px; }
+    .sheet-panel .card { background: none; border: 0; box-shadow: none; padding: 0; margin: 0; border-radius: 0; }
+    #form-card.edit-mode #form-title { color: var(--warning); }
+    #form-title { margin-bottom: 12px; }
+    .big-in { font-size: 1.05rem; font-weight: 700; padding: 13px 14px; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    details.more { border: 1px solid var(--border); border-radius: 16px; margin-bottom: 14px; }
+    details.more > summary { list-style: none; cursor: pointer; padding: 12px 14px; font-weight: 800; font-size: .82rem; color: var(--primary); display: flex; justify-content: space-between; }
+    details.more > summary::-webkit-details-marker { display: none; }
+    details.more > summary::after { content: '▾'; color: var(--gray); transition: transform .2s; }
+    details.more[open] > summary::after { transform: rotate(180deg); }
+    .more-in { padding: 0 12px 6px; }
+    .more-in textarea { height: 64px; min-height: 64px; margin-bottom: 10px; }
+    .menu-grid { display: flex; flex-direction: column; gap: 8px; }
+    .menu-grid .top-btn { width: 100%; text-align: right; flex: none; font-weight: 700; }
+    .alerts-card.flat { background: var(--bg); border: 1px solid var(--border); border-radius: 18px; margin: 12px 0 0; }
+    .alerts-card.flat .sub-card { background: var(--card); }
+    .datepicker-container { z-index: 100000 !important; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <div class="top-bar">
-    <button class="top-btn" onclick="toggleDarkMode()" id="themeBtn" style="flex: 0.5;">🌙 شب/روز</button>
-    <button class="top-btn" onclick="exportBackup()">📥 خروجی بک‌آپ</button>
-    <button class="top-btn" onclick="document.getElementById('importInput').click()">📤 بارگذاری بک‌آپ</button>
-    <input type="file" id="importInput" style="display:none" onchange="importBackup(this)">
+  <header class="hd">
+    <button class="hd-nav" onclick="changeDate(-1)" aria-label="روز قبل">›</button>
+    <div class="hd-date">
+      <b id="hdDay">امروز</b>
+      <span id="hdDate"></span>
+      <input type="text" id="viewDatePicker" readonly aria-label="انتخاب تاریخ">
+    </div>
+    <button class="hd-nav" onclick="changeDate(1)" aria-label="روز بعد">‹</button>
+    <span class="hd-sp"></span>
+    <button class="hd-ic" onclick="openNotes()" aria-label="یادداشت‌ها">📝<i id="notesCount"></i></button>
+    <button class="hd-ic" onclick="openSheet('menuSheet')" aria-label="تنظیمات">⚙️<i id="menuDot" class="dot"></i></button>
+  </header>
+  <button id="todayBtn" class="today-btn" onclick="goToday()">↩ برگرد به امروز</button>
+
+  <div class="prog">
+    <div class="prog-row"><span id="progCount">۰ از ۰ تسک</span><span id="progPercent">۰٪</span></div>
+    <div class="p-bar-bg"><div id="dailyProgressBar" class="p-bar-fill"></div></div>
+    <div id="motivationBox"></div>
   </div>
-  <button class="top-btn" id="notesBtn" onclick="openNotes()" style="width:100%; margin-bottom:10px; font-weight:800;">📝 یادداشت‌ها <span id="notesCount" class="chip" style="margin-right:6px"></span></button>
-  <details id="alertsBox" class="card alerts-card">
+
+  <div class="bar">
+    <button class="tab srch" id="srchBtn" onclick="toggleSearch()" aria-label="جستجو">🔍</button>
+    <div class="filter-tabs" id="categoryFilters">
+      <div class="tab active" data-filter="all" onclick="filterBy('all', this)">همه <span id="cnt-all" class="tab-badge">۰</span></div>
+      <div class="tab" data-filter="work" onclick="filterBy('work', this)">💼 کاری <span id="cnt-work" class="tab-badge">۰</span></div>
+      <div class="tab" data-filter="personal" onclick="filterBy('personal', this)">🏠 شخصی <span id="cnt-personal" class="tab-badge">۰</span></div>
+      <div class="tab" data-filter="study" onclick="filterBy('study', this)">📚 آموزشی <span id="cnt-study" class="tab-badge">۰</span></div>
+    </div>
+  </div>
+  <input type="text" id="searchInput" class="srch-in" placeholder="جستجو در عنوان یا توضیحات..." oninput="renderTasks()">
+
+  <div id="carryBox"></div>
+  <div id="taskList"></div>
+
+  <div class="folds">
+    <details class="fold" id="foldWeek">
+      <summary>📊 مرور هفته</summary>
+      <div class="fold-in"><span id="weekDateRange" class="card-subtitle" style="color: var(--primary); font-weight: 800;">بازه زمانی...</span>
+    
+    <div class="week-nav-container">
+      <button class="week-nav-btn" onclick="changeAnalysisWeek(-7)">◀ هفته قبل</button>
+      <button class="week-nav-btn" onclick="resetAnalysisWeek()" style="color: var(--text);">هفته جاری</button>
+      <button class="week-nav-btn" onclick="changeAnalysisWeek(7)">هفته بعد ▶</button>
+    </div>
+
+    <div id="weekStats" style="font-size: 0.8rem; color: var(--text); margin-bottom: 12px; font-weight: 700; text-align: center;"></div>
+    <div class="week-grid" id="weekGridContainer"></div>
+      </div>
+    </details>
+    <details class="fold" id="foldNote">
+      <summary>📝 یادداشت این روز</summary>
+      <div class="fold-in"><div style="display: flex; justify-content: space-around; margin: 10px 0 15px 0;">
+      <span class="mood-btn" data-mood="happy" onclick="setMood('happy')">🤩</span>
+      <span class="mood-btn" data-mood="good" onclick="setMood('good')">😊</span>
+      <span class="mood-btn" data-mood="neutral" onclick="setMood('neutral')">😐</span>
+      <span class="mood-btn" data-mood="sad" onclick="setMood('sad')">😔</span>
+      <span class="mood-btn" data-mood="tired" onclick="setMood('tired')">😴</span>
+    </div>
+    <textarea id="dailyNote" placeholder="دلیل عدم انجام برنامه‌ها یا اتفاقات خوب امروز..."></textarea>
+    <button class="btn" style="height: 38px; font-size: 0.85rem; background: var(--gray);" onclick="saveDailyNote()">ذخیره یادداشت و مود</button>
+    <button class="btn" style="height: 38px; font-size: 0.85rem; background: var(--primary-light); color: var(--primary); margin-top: 8px;" onclick="openNotes(normalizeDateStr($('#viewDatePicker').val()))">📖 همه‌ی یادداشت‌ها و جستجو</button>
+      </div>
+    </details>
+    <details class="fold" id="foldLevel">
+      <summary>🏆 پایبندی و سطح</summary>
+      <div class="fold-in">
+        <div class="level-row"><span style="font-weight: 900;">سطح <span id="userLevel">۱</span></span><span id="commitmentText" style="font-size: 0.8rem; color: var(--gray); font-weight: 700;">۰ روز پایبندی</span></div>
+        <div class="xp-bar-bg"><div id="xpBar" class="xp-bar-fill" style="width: 0%"></div></div>
+        <p class="notif-note" style="margin: 10px 0 0;">هر ۷ روزی که همه‌ی تسک‌هات رو کامل بزنی، یک سطح بالا می‌ری.</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<button id="fab" class="fab" onclick="openAdd()" aria-label="برنامه جدید">+</button>
+
+  <div id="sheet" class="sheet" aria-hidden="true">
+    <div class="sheet-bg" onclick="closeSheet()"></div>
+    <div class="sheet-panel">
+      <div class="grab"></div>
+  <div id="form-card" class="card">
+    <h2 id="form-title">برنامه جدید</h2>
+    <input type="text" id="taskTitle" class="big-in" placeholder="چه کاری باید انجام بشه؟" autocomplete="off">
+    <div class="row2">
+      <div><label class="mini-label" for="taskTime">ساعت (اختیاری)</label><input type="time" id="taskTime" oninput="updateIntervalPreview()" style="text-align: center;"></div>
+      <div><label class="mini-label" for="taskCategory">دسته</label><select id="taskCategory">
+        <option value="personal">🏠 شخصی</option>
+        <option value="work">💼 کاری</option>
+        <option value="study">📚 آموزشی</option>
+      </select></div>
+    </div>
+    
+
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+      <select id="repeatType" onchange="toggleDays()">
+        <option value="once">فقط امروز</option>
+        <option value="daily">هر روز</option>
+        <option value="weekly">روزهای خاص هفته</option>
+        <option value="interval">💊 دوره‌ای</option>
+      </select>
+      <input type="text" id="startDatePicker" readonly style="text-align: center; color: var(--primary); font-weight: 800; cursor:pointer;">
+    </div>
+    <p id="startDateLabel" style="text-align:center; font-size:0.7rem; color:var(--gray); margin-top:-5px; margin-bottom:10px; font-weight:900;"></p>
+
+    <div id="intervalBox" class="interval-box">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <div>
+          <label class="mini-label" for="intervalHours">هر چند ساعت؟</label>
+          <input type="number" id="intervalHours" min="1" max="24" value="8" oninput="updateIntervalPreview()" style="text-align: center; margin-bottom: 6px;">
+        </div>
+        <div>
+          <label class="mini-label" for="durationDays">به مدت چند روز؟</label>
+          <input type="number" id="durationDays" min="1" max="60" value="5" oninput="updateIntervalPreview()" style="text-align: center; margin-bottom: 6px;">
+        </div>
+      </div>
+      <p id="intervalPreview" class="interval-preview"></p>
+    </div>
+
+    <div id="daysGrid" class="days-grid">
+      <div class="day-chip" data-value="شنبه">شنبه</div>
+      <div class="day-chip" data-value="یکشنبه">۱شنبه</div>
+      <div class="day-chip" data-value="دوشنبه">۲شنبه</div>
+      <div class="day-chip" data-value="سه‌شنبه">۳شنبه</div>
+      <div class="day-chip" data-value="چهارشنبه">۴شنبه</div>
+      <div class="day-chip" data-value="پنجشنبه">۵شنبه</div>
+      <div class="day-chip" data-value="جمعه">جمعه</div>
+    </div>
+
+    <details id="moreOpts" class="more">
+      <summary>توضیحات، یادآوری و پیامک</summary>
+      <div class="more-in">
+    <textarea id="taskTags" placeholder="توضیحات (اختیاری): جزئیات، لینک، یادآوری برای خودت…" style="height:68px; min-height:68px; margin-bottom:10px;"></textarea>
+    <label class="mini-label" for="taskPriority">اولویت (فقط ترتیب کارهای بدون ساعت رو تعیین می‌کنه)</label>
+    <select id="taskPriority">
+        <option value="low">🟢 عادی</option>
+        <option value="medium">🟡 مهم</option>
+        <option value="high">🔴 خیلی فوری</option>
+      </select>
+    <div class="rem-box">
+      <div class="rem-title">🔔 یادآوری (فقط وقتی ساعت داری)</div>
+    <div style="display: grid; grid-template-columns: 1fr; gap: 8px;">
+      <div>
+        <label class="mini-label" for="taskRemind">🔔 یادآوری</label>
+        <select id="taskRemind">
+          <option value="0">سر وقت</option>
+          <option value="5">۵ دقیقه قبل</option>
+          <option value="10">۱۰ دقیقه قبل</option>
+          <option value="30">۳۰ دقیقه قبل</option>
+          <option value="60">۱ ساعت قبل</option>
+          <option value="120">۲ ساعت قبل</option>
+          <option value="1440">۱ روز قبل</option>
+          <option value="eve">شب قبل (ساعت ۲۰:۰۰)</option>
+          <option value="off">بدون هشدار</option>
+        </select>
+      </div>
+    </div>
+    <label class="mini-label" for="taskRemind2">🔔 یادآوری دوم (اختیاری)</label>
+    <select id="taskRemind2">
+          <option value="off">ندارم</option>
+          <option value="0">سر وقت</option>
+          <option value="5">۵ دقیقه قبل</option>
+          <option value="10">۱۰ دقیقه قبل</option>
+          <option value="30">۳۰ دقیقه قبل</option>
+          <option value="60">۱ ساعت قبل</option>
+          <option value="120">۲ ساعت قبل</option>
+          <option value="1440">۱ روز قبل</option>
+          <option value="eve">شب قبل (ساعت ۲۰:۰۰)</option>
+    </select>
+    <label class="switch-row"><input type="checkbox" id="taskSms" style="margin: 0;" onchange="updateSmsHint()"><span>📩 پیامک هم بفرست <small>(برای زودترین یادآوری؛ هر پیامک هزینه دارد)</small></span></label>
+    <p id="smsHint" class="notif-note" style="text-align: right; margin: 0;"></p>
+    </div>
+      </div>
+    </details>
+
+
+    <button id="saveBtn" class="btn" onclick="saveTask()">افزودن به لیست</button>
+    <button id="cancelBtn" class="btn" style="display:none; background:#94a3b8; margin-top:5px;" onclick="resetForm()">انصراف</button>
+  </div>
+    </div>
+  </div>
+
+<div id="menuSheet" class="sheet" aria-hidden="true">
+  <div class="sheet-bg" onclick="closeSheet()"></div>
+  <div class="sheet-panel">
+    <div class="grab"></div>
+    <h2 style="margin-bottom:12px">تنظیمات</h2>
+    <div class="menu-grid">
+      <button class="top-btn" onclick="toggleDarkMode()" id="themeBtn">🌙 حالت شب</button>
+      <button class="top-btn" onclick="exportBackup()">📥 خروجی بک‌آپ</button>
+      <button class="top-btn" onclick="document.getElementById('importInput').click()">📤 بارگذاری بک‌آپ</button>
+      <input type="file" id="importInput" style="display:none" onchange="importBackup(this)">
+    </div>
+  <details id="alertsBox" class="alerts-card flat">
     <summary><span>🔔 هشدارها</span><span id="alertChips" class="chips"></span></summary>
     <div class="alerts-body">
   <button class="top-btn" id="notifBtn" onclick="onNotifBtn()" style="width: 100%; margin-bottom: 8px;">🔔 فعال‌سازی هشدار</button>
@@ -287,174 +545,8 @@
     </div>
   </details>
   
-  <div class="user-stats">
-    <div class="level-row">
-      <span style="font-weight: 900;">🏆 سطح <span id="userLevel">۱</span></span>
-      <span id="commitmentText" style="font-size: 0.8rem;">۰ روز پایبندی</span>
-    </div>
-    <div class="xp-bar-bg"><div id="xpBar" class="xp-bar-fill" style="width: 0%"></div></div>
-    <div id="motivationBox">برای شروع یک روز عالی آماده‌ای؟ 🌱</div>
+
   </div>
-
-  <div id="form-card" class="card">
-    <h2 id="form-title">✨ ثبت برنامه جدید</h2>
-    <span class="card-subtitle">تسک‌های خود را با جزییات وارد کنید</span>
-    <input type="text" id="taskTitle" placeholder="چه کاری باید انجام شود؟">
-    <textarea id="taskTags" placeholder="توضیحات (اختیاری): جزئیات، لینک، یادآوری برای خودت…" style="height:68px; min-height:68px; margin-bottom:10px;"></textarea>
-    
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-      <select id="taskCategory">
-        <option value="personal">🏠 شخصی</option>
-        <option value="work">💼 کاری</option>
-        <option value="study">📚 آموزشی</option>
-      </select>
-      <select id="taskPriority">
-        <option value="low">🟢 عادی</option>
-        <option value="medium">🟡 مهم</option>
-        <option value="high">🔴 خیلی فوری</option>
-      </select>
-    </div>
-
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-      <select id="repeatType" onchange="toggleDays()">
-        <option value="once">فقط امروز</option>
-        <option value="daily">هر روز</option>
-        <option value="weekly">روزهای خاص هفته</option>
-        <option value="interval">💊 دوره‌ای</option>
-      </select>
-      <input type="text" id="startDatePicker" readonly style="text-align: center; color: var(--primary); font-weight: 800; cursor:pointer;">
-    </div>
-    <p id="startDateLabel" style="text-align:center; font-size:0.7rem; color:var(--gray); margin-top:-5px; margin-bottom:10px; font-weight:900;"></p>
-
-    <div class="rem-box">
-      <div class="rem-title">⏰ زمان و یادآوری</div>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-      <div>
-        <label class="mini-label" for="taskTime">⏰ ساعت (اختیاری)</label>
-        <input type="time" id="taskTime" oninput="updateIntervalPreview()" style="text-align: center;">
-      </div>
-      <div>
-        <label class="mini-label" for="taskRemind">🔔 یادآوری</label>
-        <select id="taskRemind">
-          <option value="0">سر وقت</option>
-          <option value="5">۵ دقیقه قبل</option>
-          <option value="10">۱۰ دقیقه قبل</option>
-          <option value="30">۳۰ دقیقه قبل</option>
-          <option value="60">۱ ساعت قبل</option>
-          <option value="120">۲ ساعت قبل</option>
-          <option value="1440">۱ روز قبل</option>
-          <option value="eve">شب قبل (ساعت ۲۰:۰۰)</option>
-          <option value="off">بدون هشدار</option>
-        </select>
-      </div>
-    </div>
-    <label class="mini-label" for="taskRemind2">🔔 یادآوری دوم (اختیاری)</label>
-    <select id="taskRemind2">
-          <option value="off">ندارم</option>
-          <option value="0">سر وقت</option>
-          <option value="5">۵ دقیقه قبل</option>
-          <option value="10">۱۰ دقیقه قبل</option>
-          <option value="30">۳۰ دقیقه قبل</option>
-          <option value="60">۱ ساعت قبل</option>
-          <option value="120">۲ ساعت قبل</option>
-          <option value="1440">۱ روز قبل</option>
-          <option value="eve">شب قبل (ساعت ۲۰:۰۰)</option>
-    </select>
-    <label class="switch-row"><input type="checkbox" id="taskSms" style="margin: 0;" onchange="updateSmsHint()"><span>📩 پیامک هم بفرست <small>(برای زودترین یادآوری؛ هر پیامک هزینه دارد)</small></span></label>
-    <p id="smsHint" class="notif-note" style="text-align: right; margin: 0;"></p>
-    </div>
-
-    <div id="intervalBox" class="interval-box">
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-        <div>
-          <label class="mini-label" for="intervalHours">هر چند ساعت؟</label>
-          <input type="number" id="intervalHours" min="1" max="24" value="8" oninput="updateIntervalPreview()" style="text-align: center; margin-bottom: 6px;">
-        </div>
-        <div>
-          <label class="mini-label" for="durationDays">به مدت چند روز؟</label>
-          <input type="number" id="durationDays" min="1" max="60" value="5" oninput="updateIntervalPreview()" style="text-align: center; margin-bottom: 6px;">
-        </div>
-      </div>
-      <p id="intervalPreview" class="interval-preview"></p>
-    </div>
-
-    <div id="daysGrid" class="days-grid">
-      <div class="day-chip" data-value="شنبه">شنبه</div>
-      <div class="day-chip" data-value="یکشنبه">۱شنبه</div>
-      <div class="day-chip" data-value="دوشنبه">۲شنبه</div>
-      <div class="day-chip" data-value="سه‌شنبه">۳شنبه</div>
-      <div class="day-chip" data-value="چهارشنبه">۴شنبه</div>
-      <div class="day-chip" data-value="پنجشنبه">۵شنبه</div>
-      <div class="day-chip" data-value="جمعه">جمعه</div>
-    </div>
-
-    <button id="saveBtn" class="btn" onclick="saveTask()">افزودن به لیست</button>
-    <button id="cancelBtn" class="btn" style="display:none; background:#94a3b8; margin-top:5px;" onclick="resetForm()">انصراف</button>
-  </div>
-
-  <div class="card">
-    <div style="position: relative; margin-bottom: 12px;">
-      <input type="text" id="searchInput" placeholder="جستجو در عنوان یا توضیحات..." oninput="renderTasks()" style="padding-right: 35px; border-radius: 20px; margin-bottom: 0;">
-      <span style="position: absolute; right: 12px; top: 10px; opacity: 0.3;">🔍</span>
-    </div>
-
-    <input type="text" id="viewDatePicker" readonly style="text-align: center; border: none; background: var(--bg); font-weight: 900; color: var(--primary); font-size: 1.1rem; cursor: pointer; border-radius: 12px; height: 40px; margin-bottom: 10px;">
-    
-    <div class="nav-container">
-        <button class="nav-btn" onclick="changeDate(-1)">روز قبل</button>
-        <button class="nav-btn" onclick="changeDate(1)">روز بعد</button>
-    </div>
-
-    <p id="fullDateDisplay" style="text-align: center; font-size: 0.8rem; margin-top: -8px; color: var(--gray); font-weight: 800;"></p>
-
-    <div class="filter-tabs" id="categoryFilters" style="display: flex; gap: 8px; overflow-x: auto; padding: 5px 0 12px 0;">
-      <div class="tab active" data-filter="all" onclick="filterBy('all', this)">همه <span id="cnt-all" class="tab-badge">۰</span></div>
-      <div class="tab" data-filter="work" onclick="filterBy('work', this)">💼 کاری <span id="cnt-work" class="tab-badge">۰</span></div>
-      <div class="tab" data-filter="personal" onclick="filterBy('personal', this)">🏠 شخصی <span id="cnt-personal" class="tab-badge">۰</span></div>
-      <div class="tab" data-filter="study" onclick="filterBy('study', this)">📚 آموزشی <span id="cnt-study" class="tab-badge">۰</span></div>
-    </div>
-
-    <div id="carryBox"></div>
-    <div id="taskList"></div>
-  </div>
-
-  <div class="card">
-    <h2>📊 مرور عملکرد هفته</h2>
-    <span id="weekDateRange" class="card-subtitle" style="color: var(--primary); font-weight: 800;">بازه زمانی...</span>
-    
-    <div class="week-nav-container">
-      <button class="week-nav-btn" onclick="changeAnalysisWeek(-7)">◀ هفته قبل</button>
-      <button class="week-nav-btn" onclick="resetAnalysisWeek()" style="color: var(--text);">هفته جاری</button>
-      <button class="week-nav-btn" onclick="changeAnalysisWeek(7)">هفته بعد ▶</button>
-    </div>
-
-    <div id="weekStats" style="font-size: 0.8rem; color: var(--text); margin-bottom: 12px; font-weight: 700; text-align: center;"></div>
-    <div class="week-grid" id="weekGridContainer"></div>
-  </div>
-
-  <div class="card">
-    <h2>📝 یادداشت روزانه</h2>
-    <div style="display: flex; justify-content: space-around; margin: 10px 0 15px 0;">
-      <span class="mood-btn" data-mood="happy" onclick="setMood('happy')">🤩</span>
-      <span class="mood-btn" data-mood="good" onclick="setMood('good')">😊</span>
-      <span class="mood-btn" data-mood="neutral" onclick="setMood('neutral')">😐</span>
-      <span class="mood-btn" data-mood="sad" onclick="setMood('sad')">😔</span>
-      <span class="mood-btn" data-mood="tired" onclick="setMood('tired')">😴</span>
-    </div>
-    <textarea id="dailyNote" placeholder="دلیل عدم انجام برنامه‌ها یا اتفاقات خوب امروز..."></textarea>
-    <button class="btn" style="height: 38px; font-size: 0.85rem; background: var(--gray);" onclick="saveDailyNote()">ذخیره یادداشت و مود</button>
-    <button class="btn" style="height: 38px; font-size: 0.85rem; background: var(--primary-light); color: var(--primary); margin-top: 8px;" onclick="openNotes(normalizeDateStr($('#viewDatePicker').val()))">📖 همه‌ی یادداشت‌ها و جستجو</button>
-  </div>
-
-  <div class="card">
-    <h2>📈 پیشرفت برنامه‌ها</h2>
-    <div style="display:flex; justify-content:space-between; font-size:0.75rem; font-weight:900; margin-bottom:8px; color: var(--gray);">
-      <span id="progPercent">۰٪ انجام شده</span>
-      <span id="progCount">۰ از ۰ تسک</span>
-    </div>
-    <div class="p-bar-bg"><div id="dailyProgressBar" class="p-bar-fill"></div></div>
-  </div>
-
 </div>
 
 <div id="notesPage" class="notes-page" aria-hidden="true">
@@ -622,7 +714,7 @@
     const dayName = getDayName(date);
     const dateVal = parseInt(date.replace(/\//g, ''));
     const search = ($('#searchInput').val() || '').toLowerCase();
-    $('#fullDateDisplay').text(toFa(date) + ' - ' + dayName);
+    updateHeader(date);
     const container = $('#taskList').empty();
 
     let counts = { all: 0, work: 0, personal: 0, study: 0 };
@@ -645,6 +737,7 @@
     $('#cnt-work').text(toFa(counts.work));
     $('#cnt-personal').text(toFa(counts.personal));
     $('#cnt-study').text(toFa(counts.study));
+    $('.tab-badge').each(function () { $(this).toggle($(this).text() !== toFa(0)); });
 
     const catLabel = { personal: '🏠 شخصی', work: '💼 کاری', study: '📚 آموزشی' };
     const prioRank = { high: 0, medium: 1, low: 2 };
@@ -719,18 +812,21 @@
     const dayDone = dayAll.filter(i => completedState[i.key]).length;
     const percent = dayAll.length > 0 ? Math.round((dayDone / dayAll.length) * 100) : 0;
     const pick = arr => arr[(parseInt(date.replace(/\//g, ''), 10) + dayDone) % arr.length];   // پیام برای هر روز/وضعیت ثابته؛ با هر رندر عوض نمی‌شه
+    const dayPast = parseInt(date.replace(/\//g, ''), 10) < parseInt(todayEn().replace(/\//g, ''), 10);
     if (percent === 100 && dayAll.length > 0) {
         if (!perfectDays.includes(date)) { perfectDays.push(date); localStorage.setItem('perfect_days_list', JSON.stringify(perfectDays)); }
-        $('#motivationBox').text(pick(successMessages));
+        $('#motivationBox').text(pick(successMessages)).show();
     } else {
         if (perfectDays.includes(date)) { perfectDays = perfectDays.filter(d => d !== date); localStorage.setItem('perfect_days_list', JSON.stringify(perfectDays)); }
-        $('#motivationBox').text(dayAll.length > 0 ? pick(failMessages) : "امروز برنامه‌ای نداری؛ برای فردا نقشه بکش! ✨");
+        // پیام «لغزش» فقط برای روزهای گذشته؛ امروز و آینده هنوز تموم نشدن
+        if (dayPast && dayAll.length > 0) $('#motivationBox').text(pick(failMessages)).show(); else $('#motivationBox').text('').hide();
     }
 
     $('#dailyProgressBar').css('width', percent + '%');
-    $('#progPercent').text(toFa(percent) + '٪ انجام شده');
-    $('#progCount').text(`${toFa(dayDone)} از ${toFa(dayAll.length)} تسک`);
-    if (visibleItems.length === 0) container.append(`<p style="text-align:center; color:#94a3b8; font-size:0.8rem;">${dayAll.length ? 'چیزی با این فیلتر پیدا نشد' : 'لیست خالی است ✨'}</p>`);
+    $('.prog').toggle(dayAll.length > 0);
+    $('#progPercent').text(percent > 0 ? toFa(percent) + '٪' : '');
+    $('#progCount').text(!dayAll.length ? 'برنامه‌ای برای این روز نیست' : dayDone === dayAll.length ? 'همه‌ی کارها انجام شد ✓' : dayDone === 0 ? `${toFa(dayAll.length)} کار برای این روز` : `${toFa(dayDone)} از ${toFa(dayAll.length)} کار انجام شد`);
+    if (visibleItems.length === 0) container.append(`<div class="empty">${dayAll.length ? 'چیزی با این فیلتر پیدا نشد' : '<b>این روز خالیه</b><span>یک کار اضافه کن تا شروع بشه</span><button onclick="openAdd()">+ کار جدید</button>'}</div>`);
     updateCommitmentUI();
     renderWeekAnalysis();
     scheduleNtfySync(); scheduleSmsSync();
@@ -807,8 +903,9 @@
     $('#taskTime').val(t.time || ''); $('#taskRemind').val(t.time && t.remind !== undefined ? t.remind : '0'); $('#taskRemind2').val(t.time && t.remind2 !== undefined ? t.remind2 : 'off'); $('#taskSms').prop('checked', !!(t.time && t.sms));
     $('.day-chip').removeClass('active');
     if (Array.isArray(t.days)) t.days.forEach(d => $(`.day-chip[data-value="${d}"]`).addClass('active'));
-    toggleDays(); $('#form-card').addClass('edit-mode'); $('#saveBtn').text('بروزرسانی'); $('#cancelBtn').show();
-    window.scrollTo(0, 0);
+    toggleDays(); $('#form-card').addClass('edit-mode'); $('#saveBtn').text('بروزرسانی'); $('#cancelBtn').show(); $('#form-title').text('ویرایش برنامه');
+    $('#moreOpts').prop('open', !!(t.tags || t.sms || (t.time && t.remind !== undefined && t.remind !== '0') || (t.time && t.remind2 && t.remind2 !== 'off') || (t.priority && t.priority !== 'low')));
+    openSheet('sheet');
   }
 
   function toggleDone(key) { 
@@ -1071,6 +1168,45 @@
     if (confirm('آیا از حذف این تسک اطمینان دارید؟')) removeIds([id]);
   }
   
+
+  /* ---------- صفحه‌ی اصلی: هدر، شیت‌ها، جستجو ---------- */
+  const MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+  function updateHeader(date) {
+    const parts = date.split('/').map(Number);
+    const isToday = date === todayEn();
+    $('#hdDay').text(isToday ? 'امروز' : getDayName(date));
+    $('#hdDate').text((isToday ? getDayName(date) + '، ' : '') + toFa(parts[2]) + ' ' + MONTHS[parts[1] - 1] + (parts[0] !== parseInt(todayEn().split('/')[0], 10) ? ' ' + toFa(parts[0]) : ''));
+    $('#todayBtn').toggle(!isToday);
+  }
+  function goToday() { $('#viewDatePicker').val(toFa(todayEn())); loadDailyNote(); renderTasks(); }
+  function toggleSearch() {
+    const on = !$('#searchInput').hasClass('show');
+    $('#searchInput').toggleClass('show', on); $('#srchBtn').toggleClass('active', on);
+    if (on) $('#searchInput').focus(); else { $('#searchInput').val(''); renderTasks(); }
+  }
+  let sheetOpen = null;
+  function openSheet(id) {
+    if (sheetOpen) { $('#' + sheetOpen).removeClass('show'); sheetOpen = null; }
+    $('#' + id).addClass('show').attr('aria-hidden', 'false'); $('body').addClass('sh-open'); sheetOpen = id;
+    try { if (!(history.state && history.state.sheet)) history.pushState({ sheet: 1 }, '', '#sheet'); } catch (e) {}
+  }
+  function closeSheet(viaPop) {
+    if (!sheetOpen) return;
+    const wasForm = sheetOpen === 'sheet';
+    $('#' + sheetOpen).removeClass('show').attr('aria-hidden', 'true'); $('body').removeClass('sh-open'); sheetOpen = null;
+    if (wasForm && editId) resetForm();
+    if (!viaPop && history.state && history.state.sheet) { try { history.back(); } catch (e) {} }
+  }
+  function openAdd() {
+    if (editId) resetForm();
+    $('#startDatePicker').val($('#viewDatePicker').val()); updateStartDateLabel(); updateIntervalPreview();
+    openSheet('sheet');
+    setTimeout(() => $('#taskTitle').focus(), 260);
+  }
+  window.addEventListener('popstate', () => { if (sheetOpen) closeSheet(true); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+  $(document).on('keydown', '#taskTitle', e => { if (e.key === 'Enter') { e.preventDefault(); saveTask(); } });
+
   function toggleDays() {
     const r = $('#repeatType').val();
     $('#daysGrid').css('display', r === 'weekly' ? 'grid' : 'none');
@@ -1083,7 +1219,7 @@
     $('#userLevel').text(toFa(level)); $('#commitmentText').text(`${toFa(Math.floor(total/7))} هفته و ${toFa(days)} روز پایبندی`);
     $('#xpBar').css('width', (days/7*100)+'%');
   }
-  function resetForm() { editId = null; $('#taskTitle, #taskTags, #taskTime').val(''); $('#taskRemind').val('0'); $('#taskRemind2').val('off'); $('#taskSms').prop('checked', false); $('.day-chip').removeClass('active'); $('#form-card').removeClass('edit-mode'); $('#saveBtn').text('افزودن به لیست'); $('#cancelBtn').hide(); toggleDays(); }
+  function resetForm() { editId = null; $('#taskTitle, #taskTags, #taskTime').val(''); $('#taskRemind').val('0'); $('#taskRemind2').val('off'); $('#taskSms').prop('checked', false); $('.day-chip').removeClass('active'); $('#form-card').removeClass('edit-mode'); $('#saveBtn').text('افزودن به لیست'); $('#cancelBtn').hide(); $('#form-title').text('برنامه جدید'); $('#moreOpts').prop('open', false); toggleDays(); closeSheet(); }
 
   /* =====================================================================
      تسک‌های یک روز (هم عادی هم انتقالی) — renderTasks و هشدارها از همین استفاده می‌کنن
@@ -1432,6 +1568,7 @@
       + chip(!!(typeof ntfyCfg !== 'undefined' && ntfyCfg.enabled), 'ntfy')
       + chip(!!(typeof smsReady === 'function' && smsReady()), 'پیامک');
     $('#alertChips').html(html);
+    $('#menuDot').toggle(perm !== 'granted');
   }
   $(document).on('change input', '#alertsBox', () => setTimeout(updateAlertChips, 60));
 
@@ -1629,28 +1766,6 @@
     }
   }
 
-</script>
- <script>
-    window.addEventListener('load', () => {
-        setTimeout(() => {
-            const lastVisit = localStorage.getItem('lastWelcomeDate');
-            const today = new Date().toLocaleDateString('fa-IR');
-
-            if (lastVisit !== today) {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire({
-                        title: 'سلام، خوش اومدی! 👋',
-                        text: 'امیدوارم امروز یکی از بهترین روزهات باشه و به تمام برنامه‌هات برسی. 🚀',
-                        icon: 'success',
-                        confirmButtonText: 'بزن بریم!',
-                        confirmButtonColor: '#4f46e5',
-                    }).then(() => {
-                        localStorage.setItem('lastWelcomeDate', today);
-                    });
-                }
-            }
-        }, 2000); 
-    });
 </script>
 
 
