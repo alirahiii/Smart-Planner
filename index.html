@@ -488,6 +488,12 @@
     .lp-kind button.on.in { background: color-mix(in srgb, var(--success) 14%, var(--card)); border-color: var(--success); color: #059669; }
     body.dark-mode .lp-kind button.on.in { color: #34d399; }
     .lp-kind.ed { margin-bottom: 4px; }
+    .lp-kind button.lp-dt { flex: none; padding: 0 12px; color: var(--text); }
+    .lp-kind button.lp-dt.on { background: color-mix(in srgb, var(--warning) 14%, var(--card)); border-color: var(--warning); color: #b45309; }
+    body.dark-mode .lp-kind button.lp-dt.on { color: #fbbf24; }
+    .lp-dq { display: flex; gap: 6px; justify-content: center; margin: 4px 0 6px; }
+    .lp-dq button { flex: 1; height: 40px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; font-weight: 800; cursor: pointer; }
+    .lp-dq button.on { border-color: var(--primary); color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, var(--card)); }
     .lp-a.in, .lp-plus-t { color: #059669; font-style: normal; }
     body.dark-mode .lp-a.in, body.dark-mode .lp-plus-t { color: #34d399; }
     .lp-sum.col { flex-direction: column; align-items: stretch; gap: 10px; }
@@ -495,6 +501,13 @@
     .lp-bal b { font-size: 1.5rem; }
     .lp-io { display: flex; gap: 8px; }
     .lp-io span { flex: 1; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.14); }
+    .lp-io button.tap { flex: 1; padding: 8px 10px; border-radius: 12px; border: 0; background: rgba(255,255,255,.14); color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+    .lp-io button.tap.on { background: #fff; color: var(--primary); }
+    .lp-sum.neg .lp-io button.tap.on { color: #b91c1c; }
+    .lp-it.in { background: color-mix(in srgb, #059669 7%, var(--card)); border-color: color-mix(in srgb, #059669 30%, var(--border)); }
+    .lp-it.in .lp-t { color: #047857; }
+    body.dark-mode .lp-it.in { background: color-mix(in srgb, #34d399 9%, var(--card)); border-color: color-mix(in srgb, #34d399 30%, var(--border)); }
+    body.dark-mode .lp-it.in .lp-t { color: #6ee7b7; }
     .lp-io span:only-child { background: none; padding: 0; }
     .lp-io b { font-size: .95rem; font-weight: 800; }
     bdi.num { direction: ltr; unicode-bidi: isolate; }
@@ -1498,7 +1511,7 @@
      money (هزینه‌ها؛ هر ردیف مبلغ + تاریخ، جمع بر اساس دوره). داده: lists_v1
      ===================================================================== */
   let lists = (() => { try { const v = JSON.parse(localStorage.getItem('lists_v1')); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
-  let lpCur = null, lpPeriod = 'month', lpTimer = null, lpCustom = null, lpKind = 'out', lpGroups = [], lpOpenG = null, lpFilter = '';
+  let lpCur = null, lpPeriod = 'month', lpTimer = null, lpCustom = null, lpKind = 'out', lpGroups = [], lpOpenG = null, lpFilter = '', lpShow = '', lpDate = '';
   const saveLists = () => localStorage.setItem('lists_v1', JSON.stringify(lists));
   const lpGet = id => lists.find(l => l.id === id);
   const LP_TYPES = { money: ['💸', 'هزینه‌ها', 'مبلغ + تاریخ؛ جمع روز و هفته و ماه'], check: ['☑️', 'چک‌لیست', 'تیک بزن، خط می‌خوره؛ مبلغ اختیاری'], text: ['📝', 'یادداشت آزاد', 'یه متن ساده که همیشه دم دسته'] };
@@ -1532,7 +1545,7 @@
   });
   function lpOpen(id) {
     try { history.pushState({ lists: 1, lid: id }, '', '#lists'); } catch (e) {}
-    lpCur = id; lpOpenG = null; lpFilter = ''; renderLists(); $('#listsPage').scrollTop(0);
+    lpCur = id; lpOpenG = null; lpFilter = ''; lpShow = ''; lpDate = ''; renderLists(); $('#listsPage').scrollTop(0);
   }
   function lpBack() { if (history.state && history.state.lid) history.back(); else { lpSaveText(); lpCur = null; renderLists(); } }
 
@@ -1576,7 +1589,7 @@
         <div class="lp-filter${lpFilter ? ' on' : ''}"><input id="lpFilter" type="text" placeholder="🔍 فقط یه اسم، مثلاً بابا" value="${esc(lpFilter)}" autocomplete="off"><button onclick="lpSetFilter('')" aria-label="پاک کردن">✕</button></div><div class="lp-sug" id="lpSugF"></div>`;
     }
     h += `<div id="lpSum"></div>
- ${l.type === 'money' ? `<div class="lp-kind"><button class="${lpKind === 'out' ? 'on out' : ''}" onclick="lpSetKind('out')">− خرج</button><button class="${lpKind === 'in' ? 'on in' : ''}" onclick="lpSetKind('in')">+ واریز</button></div>` : ''}
+ ${l.type === 'money' ? `<div class="lp-kind"><button class="${lpKind === 'out' ? 'on out' : ''}" onclick="lpSetKind('out')">− خرج</button><button class="${lpKind === 'in' ? 'on in' : ''}" onclick="lpSetKind('in')">+ واریز</button><button class="lp-dt${lpDate ? ' on' : ''}" onclick="lpPickDate()">📅 ${lpDate ? esc(lpDateLbl(lpDate)) : 'امروز'}</button></div>` : ''}
       <div class="lp-add"><input id="lpText" placeholder="${l.type === 'money' ? (lpKind === 'in' ? 'از کجا؟ مثلاً حقوق' : 'برای چی؟ مثلاً نون') : 'مثلاً: علی، ناهار'}" autocomplete="off"><input id="lpAmt" inputmode="numeric" placeholder="مبلغ${l.type === 'check' ? ' (اختیاری)' : ''}" autocomplete="off"><button onclick="lpAdd()" aria-label="افزودن">+</button></div>
       <div class="lp-sug" id="lpSugT"></div>${l.type === 'check' ? '<div class="lp-hint">اسم، بعد ویرگول، بعد توضیح. ردیف‌های هم‌اسم زیر هم جمع می‌شن.</div>' : ''}
       <div id="lpItems"></div>`;
@@ -1595,7 +1608,7 @@
   function lpRenderItems() {
     const l = lpGet(lpCur); if (!l) return;
     const items = l.items || [], box = $('#lpItems').empty(), sumBox = $('#lpSum');
-    const row = (i, money) => `<div class="lp-it${i.done ? ' done' : ''}">
+    const row = (i, money) => `<div class="lp-it${i.done ? ' done' : ''}${money && isIn(i) ? ' in' : ''}">
         ${money ? '' : `<button class="lp-ck${i.done ? ' on' : ''}" onclick="lpTick(${i.id})" aria-label="تیک">${i.done ? '✓' : ''}</button>`}
         <span class="lp-t" onclick="lpEdit(${i.id})">${esc(i.text)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</span>
         ${i.amount ? `<span class="lp-a${money ? (isIn(i) ? ' in' : ' out') : ''}" onclick="lpEdit(${i.id})">${money ? num((isIn(i) ? '+' : '−') + fmtAmt(i.amount)) : fmtAmt(i.amount)}</span>` : ''}</div>`;
@@ -1636,30 +1649,38 @@
     const [a, b] = lpRange(lpPeriod), inR = items.filter(i => i.date >= a && i.date <= b && match(i));
     const outs = inR.filter(i => !isIn(i)), ins = inR.filter(isIn), sOut = sumOf(outs), sIn = sumOf(ins);
     const lbl = { today: 'امروز', week: 'این هفته', month: 'این ماه', last: 'ماه قبل', all: 'همه', custom: 'این بازه' }[lpPeriod];
-    const days = [...new Set(inR.map(i => i.date))];
+    let days;
     // میانگین خرج روزانه بر اساس روزهای واقعی دوره (تا امروز)، نه فقط روزهایی که خرج داشتن
     const t0 = todayEn(), nDays = lpPeriod === 'week' || lpPeriod === 'month' ? dayDiff(t0, a) + 1 : lpPeriod === 'last' ? parseInt(addDaysEn(t0.slice(0, 8) + '01', -1).slice(8), 10) : lpPeriod === 'custom' ? dayDiff(b < t0 ? b : t0, a) + 1 : 0;
+    // تپ روی «خرج» یا «واریز» کارت بالا = لیست فقط همون نوع (دوباره تپ = همه)
+    const hasIn = items.some(isIn); if (!hasIn) lpShow = '';
+    const cell = (k, t, v) => `<button class="tap${lpShow === k ? ' on' : ''}" onclick="lpSetShow('${k}')"><small>${t}${lpShow === k ? ' ✓' : ''}</small><b>${v}</b></button>`;
+    const hint = `<small class="lp-avg">${lpShow ? `فقط ${lpShow === 'in' ? 'واریزها' : 'خرج‌ها'} نشون داده می‌شه؛ دوباره بزن تا همه بیاد` : 'روی خرج یا واریز بزن تا فقط همونا بیاد'}</small>`;
+    const shown = lpShow ? inR.filter(i => lpShow === 'in' ? isIn(i) : !isIn(i)) : inR;
     const avg = nDays > 1 && sOut ? `<small class="lp-avg">میانگین خرج روزانه: ${fmtAmt(sOut / nDays)} تومان</small>` : '';
     if (fq) {
       // فیلتر اسم: فقط جمع همون اسم توی این بازه (موجودی کل اینجا معنی نداره)
       sumBox.html(`<div class="lp-sum col"><div class="lp-bal"><small>«${esc(lpFilter)}»، ${lbl}</small><b>${sIn && !sOut ? num('+' + fmtAmt(sIn)) : sOut && !sIn ? num('−' + fmtAmt(sOut)) : fmtSigned(sIn - sOut)} <i>تومان</i></b></div>
-        <div class="lp-io"><span><small>واریز</small><b>${num('+' + fmtAmt(sIn))}</b></span><span><small>خرج</small><b>${num('−' + fmtAmt(sOut))}</b></span><span><small>تعداد</small><b>${toFa(String(inR.length))}</b></span></div></div>`);
+        <div class="lp-io">${cell('in', 'واریز', num('+' + fmtAmt(sIn)))}${cell('out', 'خرج', num('−' + fmtAmt(sOut)))}<span><small>تعداد</small><b>${toFa(String(inR.length))}</b></span></div></div>`);
     } else if (items.some(isIn)) {
       const bal = lpBalance(l);
       sumBox.html(`<div class="lp-sum col${bal < 0 ? ' neg' : ''}"><div class="lp-bal"><small>موجودی الان</small><b>${fmtSigned(bal)} <i>تومان</i></b></div>
-        <div class="lp-io"><span><small>خرج ${lbl}</small><b>${num('−' + fmtAmt(sOut))}</b></span><span><small>واریز ${lbl}</small><b>${num('+' + fmtAmt(sIn))}</b></span></div>${avg}</div>`);
+        <div class="lp-io">${cell('out', 'خرج ' + lbl, num('−' + fmtAmt(sOut)))}${cell('in', 'واریز ' + lbl, num('+' + fmtAmt(sIn)))}</div>${hint}${avg}</div>`);
     } else {
       sumBox.html(`<div class="lp-sum col"><div class="lp-bal"><small>خرج ${lbl}</small><b>${fmtAmt(sOut)} <i>تومان</i></b></div><div class="lp-io"><span><small>${toFa(String(inR.length))} مورد</small></span></div>${avg}</div>`);
     }
-    if (!inR.length) { box.append(`<div class="np-empty">${items.length ? (fq ? `«${esc(lpFilter)}» توی این بازه نیست.` : 'توی این بازه چیزی ثبت نشده.') : 'اولین خرج یا واریز رو بالا بنویس؛ تاریخ امروز خودش می‌خوره.<br>برای اینکه موجودی درست دربیاد، یه بار موجودی فعلیت رو به‌عنوان «واریز» ثبت کن.'}</div>`); return; }
+    days = [...new Set(shown.map(i => i.date))];
+    if (inR.length && !shown.length) { box.append(`<div class="np-empty">توی این بازه ${lpShow === 'in' ? 'واریزی' : 'خرجی'} نیست.</div>`); return; }
+    if (!inR.length) { box.append(`<div class="np-empty">${items.length ? (fq ? `«${esc(lpFilter)}» توی این بازه نیست.` : 'توی این بازه چیزی ثبت نشده.') : 'اولین خرج یا واریز رو بالا بنویس؛ تاریخ امروز خودش می‌خوره (با 📅 می‌تونی عوضش کنی).<br>برای اینکه موجودی درست دربیاد، یه بار موجودی فعلیت رو به‌عنوان «واریز» ثبت کن.'}</div>`); return; }
     days.sort().reverse().forEach(d => {
-      const di = inR.filter(i => i.date === d).sort((x, y) => (y.at || 0) - (x.at || 0)), n = dayDiff(d, todayEn());
+      const di = shown.filter(i => i.date === d).sort((x, y) => (y.at || 0) - (x.at || 0)), n = dayDiff(d, todayEn());
       const dO = sumOf(di.filter(i => !isIn(i))), dI = sumOf(di.filter(isIn));
       box.append(`<div class="grp-h">${n === 0 ? 'امروز' : n === -1 ? 'دیروز' : esc(fmtDayLong(d))} <span>${dO ? num('−' + fmtAmt(dO)) : ''}${dO && dI ? '، ' : ''}${dI ? '<em class="lp-plus-t">' + num('+' + fmtAmt(dI)) + '</em>' : ''}</span></div>`);
       di.forEach(i => box.append(row(i, true)));
     });
   }
 
+  function lpSetShow(k) { lpShow = lpShow === k ? '' : k; lpRenderItems(); }
   function lpSetFilter(v) { lpFilter = v; $('#lpFilter').val(v); $('.lp-filter').toggleClass('on', !!v); lpRenderItems(); }
   $(document).on('input', '#lpFilter', function () { lpFilter = this.value.trim(); $('.lp-filter').toggleClass('on', !!lpFilter); lpRenderItems(); lpSug('F'); });
   // پیشنهاد اسم‌های قبلی به‌صورت چیپ زیر کادر (datalist روی کروم اندروید قابل اعتماد نیست)
@@ -1703,13 +1724,34 @@
     }).then(r => { if (r.isConfirmed) { lpCustom = r.value; lpPeriod = 'custom'; renderLists(); } });
   }
 
+  // تاریخ ردیف جدید هزینه: خالی = امروز؛ بعد از هر ثبت دوباره امروز می‌شه
+  function lpDateLbl(d) { const n = dayDiff(d, todayEn()); return n === -1 ? 'دیروز' : n === -2 ? 'پریروز' : faDay(d); }
+  function lpPickDate() {
+    const t = todayEn(), q = [[t, 'امروز'], [addDaysEn(t, -1), 'دیروز'], [addDaysEn(t, -2), 'پریروز']];
+    const dp = { format: 'YYYY/MM/DD', autoClose: true, initialValue: false, responsive: false, toolbox: { calendarSwitch: { enabled: false }, todayButton: { enabled: true, text: { fa: 'برو به امروز' } } } };
+    Swal.fire({
+      title: 'تاریخ این مورد', showCancelButton: true, confirmButtonText: 'همین تاریخ', cancelButtonText: 'انصراف',
+      html: `<div class="lp-dq">${q.map(([d, x]) => `<button type="button" data-d="${d}" class="${(lpDate || t) === d ? 'on' : ''}">${x}</button>`).join('')}</div><input id="ldD" class="swal2-input" readonly placeholder="یا از تقویم انتخاب کن" value="${toFa(lpDate || t)}">`,
+      didOpen: () => {
+        try { $('#ldD').persianDatepicker(dp); $('#ldD').val(toFa(lpDate || t)); } catch (e) {}
+        $('.lp-dq button').on('click', function () { lpDate = this.dataset.d === t ? '' : this.dataset.d; Swal.close(); lpKeepRender(); });
+      },
+      preConfirm: () => {
+        const d = validDate(toEn($('#ldD').val().trim()));
+        if (!d) { Swal.showValidationMessage('یه تاریخ انتخاب کن'); return false; }
+        if (d > t) { Swal.showValidationMessage('تاریخ آینده نمی‌شه'); return false; }
+        return d;
+      }
+    }).then(r => { if (r.isConfirmed) { lpDate = r.value === t ? '' : r.value; lpKeepRender(); } });
+  }
+  function lpKeepRender() { const x = $('#lpText').val(), y = $('#lpAmt').val(); renderLists(); $('#lpText').val(x); $('#lpAmt').val(y); }
   function lpAdd() {
     const l = lpGet(lpCur); if (!l) return;
     const text = $('#lpText').val().trim(), amount = parseAmt($('#lpAmt').val());
     if (!text && !amount) { $('#lpText').focus(); return; }
     if (l.type === 'money' && !amount) { const el = $('#lpAmt'); el.removeClass('shake'); void el[0].offsetWidth; el.addClass('shake').focus(); return; }
     l.items = l.items || [];
-    const it = { id: lpId(), text: text || (l.type === 'money' ? (lpKind === 'in' ? 'واریز' : 'هزینه') : 'بدون عنوان'), amount, done: false, date: todayEn(), at: Date.now() };
+    const it = { id: lpId(), text: text || (l.type === 'money' ? (lpKind === 'in' ? 'واریز' : 'هزینه') : 'بدون عنوان'), amount, done: false, date: (l.type === 'money' && lpDate) || todayEn(), at: Date.now() };
     // چک‌لیست: «علی، ناهار» → اسم «علی» + توضیح «ناهار» (جداکننده: ، , : -)
     const m = l.type === 'check' && text.match(/^(.+?)\s*[،,:\-–]\s*(.*)$/);
     if (m) { it.text = m[1].trim(); if (m[2].trim()) it.note = m[2].trim(); }
@@ -1719,7 +1761,7 @@
     l.items.unshift(it);
     l.at = Date.now(); saveLists();
     // اگه بازه‌ای که می‌بینی امروز رو نداره، برگرد «این ماه» تا ردیف تازه دیده بشه
-    if (l.type === 'money') { const [ra, rb] = lpRange(lpPeriod); if (todayEn() < ra || todayEn() > rb) lpPeriod = 'month'; lpKind = 'out'; }
+    if (l.type === 'money') { const [ra, rb] = lpRange(lpPeriod); if (it.date < ra || it.date > rb) lpPeriod = it.date.slice(0, 7) === todayEn().slice(0, 7) ? 'month' : 'all'; lpKind = 'out'; lpDate = ''; }
     $('#lpText, #lpAmt').val(''); $('#lpText').focus();
     if (l.type === 'money') renderLists(); else lpRenderItems();
     if (l.type === 'money') $('#lpText').focus();
