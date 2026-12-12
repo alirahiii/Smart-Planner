@@ -492,6 +492,33 @@
     .lp-io span:only-child { background: none; padding: 0; }
     .lp-io b { font-size: .95rem; font-weight: 800; }
     bdi.num { direction: ltr; unicode-bidi: isolate; }
+    .lp-hint { margin: -6px 4px 10px; font-size: .7rem; font-weight: 600; color: var(--gray); }
+    .lp-pg { margin-bottom: 8px; border: 1px solid var(--border); border-radius: 18px; background: var(--card); overflow: hidden; }
+    .lp-pg.open { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); box-shadow: 0 8px 20px -12px var(--primary); }
+    .lp-ph { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; background: none; color: var(--text); font-family: inherit; text-align: right; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .lp-ph:active { background: var(--primary-light); }
+    .lp-av { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-light); color: var(--primary); font-weight: 900; font-size: .95rem; }
+    body.dark-mode .lp-av { color: #c7d2fe; }
+    .lp-pn { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .lp-pn b { font-size: .95rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lp-pn small { font-size: .68rem; font-weight: 600; color: var(--gray); }
+    .lp-pr { flex: none; display: flex; flex-direction: column; align-items: flex-end; font-size: .95rem; font-weight: 900; color: var(--primary); line-height: 1.3; }
+    body.dark-mode .lp-pr { color: #a5b4fc; }
+    .lp-pr i { font-style: normal; font-size: .62rem; font-weight: 700; color: var(--gray); }
+    .lp-pd { padding: 0 8px 6px; background: color-mix(in srgb, var(--primary) 4%, var(--card)); border-top: 1px solid var(--border); }
+    .lp-pbtn { display: flex; gap: 6px; padding: 8px 0; }
+    .lp-pbtn button { flex: 1; height: 40px; border: 0; border-radius: 12px; background: var(--success); color: #fff; font-family: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; }
+    .lp-pbtn button.pay { background: var(--primary); }
+    .lp-pd > .lp-it.sub:first-child { margin-top: 8px; }
+    .lp-it.sub { margin-bottom: 4px; padding: 8px 10px; border-color: transparent; background: var(--card); }
+    .lp-it.sub .lp-t { font-size: .84rem; font-weight: 600; }
+    .lp-it.sub .lp-ck { width: 22px; height: 22px; font-size: .7rem; }
+    .lp-pay-ic { flex: none; width: 22px; text-align: center; color: #059669; font-weight: 900; }
+    body.dark-mode .lp-pay-ic { color: #34d399; }
+    .lp-it.sub.pay .lp-t { color: #059669; font-weight: 700; }
+    body.dark-mode .lp-it.sub.pay .lp-t { color: #34d399; }
+    .lp-pg.done { opacity: .6; }
+    .lp-pg.done .lp-it.done { opacity: 1; }
     .lp-avg { font-size: .72rem; font-weight: 700; opacity: .85; }
     .lp-add input { margin: 0 !important; min-width: 0; height: 46px; box-sizing: border-box; }
     .lp-add #lpText { flex: 1.4; }
@@ -1460,7 +1487,7 @@
      money (هزینه‌ها؛ هر ردیف مبلغ + تاریخ، جمع بر اساس دوره). داده: lists_v1
      ===================================================================== */
   let lists = (() => { try { const v = JSON.parse(localStorage.getItem('lists_v1')); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
-  let lpCur = null, lpPeriod = 'month', lpTimer = null, lpCustom = null, lpKind = 'out';
+  let lpCur = null, lpPeriod = 'month', lpTimer = null, lpCustom = null, lpKind = 'out', lpGroups = [], lpOpenG = null;
   const saveLists = () => localStorage.setItem('lists_v1', JSON.stringify(lists));
   const lpGet = id => lists.find(l => l.id === id);
   const LP_TYPES = { money: ['💸', 'هزینه‌ها', 'مبلغ + تاریخ؛ جمع روز و هفته و ماه'], check: ['☑️', 'چک‌لیست', 'تیک بزن، خط می‌خوره؛ مبلغ اختیاری'], text: ['📝', 'یادداشت آزاد', 'یه متن ساده که همیشه دم دسته'] };
@@ -1494,7 +1521,7 @@
   });
   function lpOpen(id) {
     try { history.pushState({ lists: 1, lid: id }, '', '#lists'); } catch (e) {}
-    lpCur = id; renderLists(); $('#listsPage').scrollTop(0);
+    lpCur = id; lpOpenG = null; renderLists(); $('#listsPage').scrollTop(0);
   }
   function lpBack() { if (history.state && history.state.lid) history.back(); else { lpSaveText(); lpCur = null; renderLists(); } }
 
@@ -1502,9 +1529,9 @@
     const items = l.items || [];
     if (l.type === 'text') { const t = (l.text || '').trim(); return t ? esc(t.split('\n')[0].slice(0, 60)) : 'خالی'; }
     if (l.type === 'check') {
-      const open = items.filter(i => !i.done), sum = open.reduce((s, i) => s + (i.amount || 0), 0);
       if (!items.length) return 'خالی';
-      return open.length ? `${toFa(open.length)} مونده${sum ? '، ' + fmtAmt(sum) + ' تومان' : ''}` : 'همه تیک خورده ✓';
+      const c = lpDebtCalc(items);
+      return c.openCount ? `${toFa(String(c.openCount))} مونده${c.remaining ? '، ' + fmtAmt(c.remaining) + ' تومان' : ''}` : 'همه تیک خورده ✓';
     }
     if (!items.length) return 'خالی';
     if (items.some(isIn)) return `موجودی: ${fmtSigned(lpBalance(l))} تومان`;
@@ -1538,7 +1565,8 @@
     }
     h += `<div id="lpSum"></div>
  ${l.type === 'money' ? `<div class="lp-kind"><button class="${lpKind === 'out' ? 'on out' : ''}" onclick="lpSetKind('out')">− خرج</button><button class="${lpKind === 'in' ? 'on in' : ''}" onclick="lpSetKind('in')">+ واریز</button></div>` : ''}
-      <div class="lp-add"><input id="lpText" placeholder="${l.type === 'money' ? (lpKind === 'in' ? 'از کجا؟ مثلاً حقوق' : 'برای چی؟ مثلاً نون') : 'مثلاً: علی'}" autocomplete="off"><input id="lpAmt" inputmode="numeric" placeholder="مبلغ${l.type === 'check' ? ' (اختیاری)' : ''}" autocomplete="off"><button onclick="lpAdd()" aria-label="افزودن">+</button></div>
+      <div class="lp-add"><input id="lpText" placeholder="${l.type === 'money' ? (lpKind === 'in' ? 'از کجا؟ مثلاً حقوق' : 'برای چی؟ مثلاً نون') : 'مثلاً: علی، ناهار'}"${l.type === 'check' ? ' list="lpNames"' : ''} autocomplete="off"><input id="lpAmt" inputmode="numeric" placeholder="مبلغ${l.type === 'check' ? ' (اختیاری)' : ''}" autocomplete="off"><button onclick="lpAdd()" aria-label="افزودن">+</button></div>
+      <datalist id="lpNames"></datalist>${l.type === 'check' ? '<div class="lp-hint">اسم، بعد ویرگول، بعد توضیح. ردیف‌های هم‌اسم زیر هم جمع می‌شن.</div>' : ''}
       <div id="lpItems"></div>`;
     box.html(h); lpRenderItems();
   }
@@ -1560,12 +1588,32 @@
         <span class="lp-t" onclick="lpEdit(${i.id})">${esc(i.text)}${i.note ? `<small>${esc(i.note)}</small>` : ''}</span>
         ${i.amount ? `<span class="lp-a${money ? (isIn(i) ? ' in' : ' out') : ''}" onclick="lpEdit(${i.id})">${money ? num((isIn(i) ? '+' : '−') + fmtAmt(i.amount)) : fmtAmt(i.amount)}</span>` : ''}</div>`;
     if (l.type === 'check') {
-      const open = items.filter(i => !i.done), done = items.filter(i => i.done);
-      const sOpen = open.reduce((s, i) => s + (i.amount || 0), 0), sDone = done.reduce((s, i) => s + (i.amount || 0), 0);
-      sumBox.html(items.length ? `<div class="lp-sum"><div><small>مونده</small><b>${sOpen ? fmtAmt(sOpen) + ' <i>تومان</i>' : toFa(String(open.length)) + ' <i>مورد</i>'}</b></div>${sDone ? `<div class="r"><small>تیک‌خورده</small><b>${fmtAmt(sDone)} <i>تومان</i></b></div>` : `<div class="r"><small>تیک‌خورده</small><b>${toFa(String(done.length))} <i>از ${toFa(String(items.length))}</i></b></div>`}</div>` : '');
+      const c = lpDebtCalc(items), groups = c.groups;
+      lpGroups = groups;
+      sumBox.html(items.length ? `<div class="lp-sum"><div><small>مونده</small><b>${c.remaining ? fmtAmt(c.remaining) + ' <i>تومان</i>' : toFa(String(c.openCount)) + ' <i>مورد</i>'}</b></div><div class="r"><small>${c.paid ? 'پرداخت‌شده' : 'تیک‌خورده'}</small><b>${c.paid ? fmtAmt(c.paid) + ' <i>تومان</i>' : toFa(String(c.doneCount)) + ' <i>از ' + toFa(String(c.debtCount)) + '</i>'}</b></div></div>` : '');
       if (!items.length) box.append(`<div class="np-empty">هنوز چیزی ننوشتی. بالا اسم و مبلغ رو بزن و + رو بزن.</div>`);
-      open.forEach(i => box.append(row(i)));
-      if (done.length) { box.append(`<div class="grp-h">✓ تیک‌خورده <span>${toFa(done.length)}</span></div>`); done.forEach(i => box.append(row(i))); box.append(`<button class="lp-clear" onclick="lpClearDone()">پاک کردن تیک‌خورده‌ها</button>`); }
+      const sub = i => i.kind === 'pay'
+        ? `<div class="lp-it sub pay${i.done ? ' done' : ''}"><span class="lp-pay-ic">↩</span><span class="lp-t" onclick="lpEdit(${i.id})">پرداخت${i.note ? '، ' + esc(i.note) : ''}<small>${faDay(i.date || todayEn())}</small></span><span class="lp-a in" onclick="lpEdit(${i.id})">${num('−' + fmtAmt(i.amount))}</span></div>`
+        : `<div class="lp-it sub${i.done ? ' done' : ''}"><button class="lp-ck${i.done ? ' on' : ''}" onclick="lpTick(${i.id})" aria-label="تیک">${i.done ? '✓' : ''}</button>
+        <span class="lp-t" onclick="lpEdit(${i.id})">${esc(i.note || 'بدهی')}<small>${faDay(i.date || todayEn())}</small></span>${i.amount ? `<span class="lp-a" onclick="lpEdit(${i.id})">${fmtAmt(i.amount)}</span>` : ''}</div>`;
+      // هر نفر یه ردیف جمع‌وجور (اسم، تعداد، مونده)؛ تپ = باز شدن جزئیات + دکمه‌های پرداخت/تسویه. هر بار فقط یه نفر باز
+      const card = (g, gi) => {
+        const act = g.active, money = g.items.some(i => i.amount), open = lpOpenG === g.k;
+        const nDebt = g.items.filter(i => i.kind !== 'pay').length;
+        const right = act ? (g.remaining ? `${fmtAmt(g.remaining)}<i>تومان مونده</i>` : `${toFa(String(g.openDebts.length))}<i>مونده</i>`) : '<i>تسویه شد ✓</i>';
+        return `<div class="lp-pg${act ? '' : ' done'}${open ? ' open' : ''}">
+          <button class="lp-ph" onclick="lpToggleG(${gi})"><span class="lp-av">${esc(g.name.trim().charAt(0))}</span><span class="lp-pn"><b>${esc(g.name)}</b><small>${toFa(String(nDebt))} بدهی${g.paid ? '، ' + fmtAmt(g.paid) + ' پرداخت' : ''}</small></span><span class="lp-pr">${right}</span><span class="fl-ch">${open ? '⌄' : '‹'}</span></button>
+          ${open ? `<div class="lp-pd">${act ? `<div class="lp-pbtn">${money ? `<button class="pay" onclick="lpPay(${gi})">↩ پرداخت</button>` : ''}<button onclick="lpSettle(${gi})">✓ تسویه کامل</button></div>` : ''}
+          ${g.items.filter(i => !i.done).map(sub).join('')}${g.items.filter(i => i.done).map(sub).join('')}</div>` : ''}</div>`;
+      };
+      // ردیف بی‌مبلغِ تکی (چک‌لیست معمولی، مثلاً خرید) = ردیف ساده؛ بقیه = ردیف نفر
+      const show = (g, gi) => box.append(g.items.length > 1 || g.items[0].amount ? card(g, gi) : row(g.items[0]));
+      const idx = groups.map((g, gi) => [g, gi]), act = idx.filter(([g]) => g.active), fin = idx.filter(([g]) => !g.active);
+      act.forEach(([g, gi]) => show(g, gi));
+      if (fin.length) { box.append(`<div class="grp-h">✓ تسویه‌شده <span>${toFa(String(fin.length))}</span></div>`); fin.forEach(([g, gi]) => show(g, gi)); }
+      if (items.some(i => i.done)) box.append(`<button class="lp-clear" onclick="lpClearDone()">پاک کردن تیک‌خورده‌ها</button>`);
+      // پیشنهاد اسم‌های قبلی موقع تایپ (یه املا بمونه)
+      $('#lpNames').html(groups.map(g => `<option value="${esc(g.name)}، ">`).join(''));
       return;
     }
     // هزینه‌ها: فیلتر دوره، گروه بر اساس روز (جدیدترین بالا)
@@ -1616,6 +1664,11 @@
     if (l.type === 'money' && !amount) { const el = $('#lpAmt'); el.removeClass('shake'); void el[0].offsetWidth; el.addClass('shake').focus(); return; }
     l.items = l.items || [];
     const it = { id: lpId(), text: text || (l.type === 'money' ? (lpKind === 'in' ? 'واریز' : 'هزینه') : 'بدون عنوان'), amount, done: false, date: todayEn(), at: Date.now() };
+    // چک‌لیست: «علی، ناهار» → اسم «علی» + توضیح «ناهار» (جداکننده: ، , : -)
+    const m = l.type === 'check' && text.match(/^(.+?)\s*[،,:\-–]\s*(.*)$/);
+    if (m) { it.text = m[1].trim(); if (m[2].trim()) it.note = m[2].trim(); }
+    // املای اسم مثل دفعه‌ی قبل بمونه
+    if (l.type === 'check') { const prev = (l.items || []).find(x => foldFa(x.text) === foldFa(it.text)); if (prev) it.text = prev.text; if (amount || prev) lpOpenG = foldFa(it.text); }
     if (l.type === 'money' && lpKind === 'in') it.kind = 'in';
     l.items.unshift(it);
     l.at = Date.now(); saveLists();
@@ -1627,8 +1680,57 @@
   }
   function lpTick(iid) {
     const l = lpGet(lpCur), it = l && (l.items || []).find(i => i.id === iid); if (!it) return;
-    it.done = !it.done; it.doneAt = it.done ? todayEn() : undefined; l.at = Date.now(); saveLists();
+    it.done = !it.done; it.doneAt = it.done ? todayEn() : undefined;
+    // آخرین بدهیِ یه نفر تیک خورد → پرداخت‌های بازش هم بسته بشن (تسویه)
+    if (l.type === 'check' && it.done) { const k = foldFa(it.text), same = l.items.filter(i => foldFa(i.text) === k); if (!same.some(i => i.kind !== 'pay' && !i.done)) same.forEach(i => { i.done = true; }); }
+    l.at = Date.now(); saveLists();
     if (it.done) try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
+    lpRenderItems();
+  }
+  // بدهی‌ها بر اساس اسم. ردیف kind:'pay' = پرداخت کلی به اون نفر که از جمع بدهی‌های تیک‌نخورده‌اش کم می‌شه
+  function lpDebtCalc(items) {
+    const groups = [], byKey = {};
+    items.forEach(i => { const k = foldFa(i.text); if (!byKey[k]) { byKey[k] = { k, name: i.text, items: [] }; groups.push(byKey[k]); } byKey[k].items.push(i); });
+    let remaining = 0, paid = 0, openCount = 0, doneCount = 0, debtCount = 0;
+    groups.forEach(g => {
+      const debts = g.items.filter(i => i.kind !== 'pay'), pays = g.items.filter(i => i.kind === 'pay' && !i.done);
+      g.openDebts = debts.filter(i => !i.done);
+      g.paid = sumOf(pays);
+      g.remaining = Math.max(0, sumOf(g.openDebts) - g.paid);
+      g.active = g.openDebts.length > 0;
+      remaining += g.active ? g.remaining : 0;
+      paid += g.paid + sumOf(debts.filter(i => i.done));
+      openCount += g.openDebts.length; doneCount += debts.length - g.openDebts.length; debtCount += debts.length;
+    });
+    return { groups, remaining, paid, openCount, doneCount, debtCount };
+  }
+  function lpToggleG(gi) { const g = lpGroups[gi]; if (!g) return; lpOpenG = lpOpenG === g.k ? null : g.k; lpRenderItems(); }
+  function lpPay(gi) {
+    const l = lpGet(lpCur), g = lpGroups[gi]; if (!l || !g) return;
+    Swal.fire({
+      title: `پرداخت به ${esc(g.name)}`, html: `<div class="pp"><div class="pp-prev">مونده: ${fmtAmt(g.remaining)} تومان</div><h4>چقدر دادی؟ (تومان)</h4><input id="lpPayA" class="swal2-input" inputmode="numeric" placeholder="مثلاً ۱٬۰۰۰٬۰۰۰"><h4>توضیح (اختیاری)</h4><input id="lpPayN" class="swal2-input" placeholder="مثلاً کارت به کارت"></div>`,
+      showCancelButton: true, confirmButtonText: 'ثبت پرداخت', cancelButtonText: 'انصراف',
+      didOpen: () => { $('#lpPayA').on('input', function () { const n = parseAmt(this.value); this.value = n ? fmtAmt(n) : ''; }).focus(); },
+      preConfirm: () => { const a = parseAmt($('#lpPayA').val()); if (!a) { Swal.showValidationMessage('مبلغ رو بنویس'); return false; } return { a, n: $('#lpPayN').val().trim() }; }
+    }).then(r => {
+      if (!r.isConfirmed) return;
+      const it = { id: lpId(), text: g.name, kind: 'pay', amount: r.value.a, done: false, date: todayEn(), at: Date.now() };
+      if (r.value.n) it.note = r.value.n;
+      l.items.unshift(it);
+      // اگه کل بدهی‌اش صاف شد، خودش تسویه‌اش کن
+      const left = sumOf(g.openDebts) - g.paid - r.value.a;
+      if (left <= 0) l.items.forEach(i => { if (foldFa(i.text) === g.k && !i.done) { i.done = true; i.doneAt = todayEn(); } });
+      l.at = Date.now(); saveLists();
+      try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
+      lpRenderItems();
+      try { Swal.fire({ toast: true, position: 'top', showConfirmButton: false, timer: 2400, title: left <= 0 ? `✅ ${g.name} تسویه شد${left < 0 ? ` (${fmtAmt(-left)} بیشتر دادی)` : ''}` : `✅ ثبت شد؛ ${fmtAmt(left)} مونده` }); } catch (e) {}
+    });
+  }
+  function lpSettle(gi) {
+    const l = lpGet(lpCur), g = lpGroups[gi]; if (!l || !g) return;
+    g.items.forEach(i => { if (!i.done) { i.done = true; i.doneAt = todayEn(); } });
+    l.at = Date.now(); saveLists();
+    try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
     lpRenderItems();
   }
   function lpClearDone() {
@@ -1641,7 +1743,7 @@
     const l = lpGet(lpCur), it = l && (l.items || []).find(i => i.id === iid); if (!it) return;
     const money = l.type === 'money';
     Swal.fire({
-      title: 'ویرایش', showDenyButton: true, showCancelButton: true, confirmButtonText: 'ذخیره', denyButtonText: 'حذف', cancelButtonText: 'انصراف',
+      title: it.kind === 'pay' ? 'ویرایش پرداخت' : 'ویرایش', showDenyButton: true, showCancelButton: true, confirmButtonText: 'ذخیره', denyButtonText: 'حذف', cancelButtonText: 'انصراف',
       html: `<div class="pp lp-ed">${money ? `<div class="lp-kind ed"><button type="button" data-k="out" class="${isIn(it) ? '' : 'on out'}">− خرج</button><button type="button" data-k="in" class="${isIn(it) ? 'on in' : ''}">+ واریز</button></div>` : ''}<h4>عنوان</h4><input id="leT" class="swal2-input" value="${esc(it.text)}">
         <h4>مبلغ (تومان)</h4><input id="leA" class="swal2-input" inputmode="numeric" value="${it.amount ? fmtAmt(it.amount) : ''}">
         <h4>توضیح (اختیاری)</h4><input id="leN" class="swal2-input" value="${esc(it.note || '')}">
@@ -1654,7 +1756,7 @@
         const d = validDate(toEn($('#leD').val().trim()));
         if (!d) { Swal.showValidationMessage('تاریخ رو به شکل ۱۴۰۵/۰۹/۲۱ بنویس'); return false; }
         if (money && !parseAmt($('#leA').val())) { Swal.showValidationMessage('مبلغ رو بنویس'); return false; }
-        return { text: $('#leT').val().trim() || it.text, amount: parseAmt($('#leA').val()), note: $('#leN').val().trim(), date: d, kind: money && $('.lp-kind.ed .on').attr('data-k') === 'in' ? 'in' : undefined };
+        return { text: $('#leT').val().trim() || it.text, amount: parseAmt($('#leA').val()), note: $('#leN').val().trim(), date: d, kind: money ? ($('.lp-kind.ed .on').attr('data-k') === 'in' ? 'in' : undefined) : it.kind };
       }
     }).then(r => {
       if (r.isConfirmed) { Object.assign(it, r.value); if (!it.note) delete it.note; if (!it.kind) delete it.kind; }
