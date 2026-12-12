@@ -451,6 +451,25 @@
     .grp-h { margin: 16px 4px 8px; }
     .tc-pill .tc-ico2 { display: inline; font-style: normal; font-size: .58rem; margin-left: 3px; vertical-align: 2px; }
     #taskList > .grp-h:first-child { margin-top: 8px; }
+    /* نتایج جستجو */
+    body.searching .wk, body.searching .folds { display: none; }
+    body.searching .prog-bar, body.searching #progCount, body.searching #progPercent, body.searching #motivationBox { visibility: hidden; }
+    .sr-sum { display: flex; flex-direction: column; gap: 2px; margin: 10px 0 4px; padding: 14px 16px; border-radius: 18px; background: var(--primary); color: #fff; cursor: pointer; box-shadow: 0 10px 22px -12px var(--primary); }
+    .sr-sum small { font-size: .72rem; font-weight: 700; opacity: .85; }
+    .sr-sum b { font-size: 1.1rem; font-weight: 900; }
+    .sr-sum span { font-size: .8rem; font-weight: 700; opacity: .9; }
+    .sr-row { --cc: #94a3b8; width: 100%; display: flex; align-items: center; gap: 12px; margin-bottom: 7px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); color: var(--text); font-family: inherit; text-align: right; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .sr-row:active { background: var(--primary-light); }
+    .sr-row.cat-work { --cc: var(--work-color); } .sr-row.cat-personal { --cc: var(--personal-color); } .sr-row.cat-study { --cc: var(--study-color); }
+    .sr-d { flex: none; width: 46px; height: 46px; border-radius: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: color-mix(in srgb, var(--cc) 14%, transparent); color: var(--cc); line-height: 1.2; }
+    .sr-d b { font-size: 1.05rem; font-weight: 900; }
+    .sr-d small { font-size: .58rem; font-weight: 800; }
+    .sr-b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .sr-b b { font-size: .9rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sr-b small { font-size: .7rem; font-weight: 600; color: var(--gray); }
+    .sr-st { flex: none; font-style: normal; font-size: .7rem; font-weight: 800; color: var(--gray); }
+    .sr-st.ok { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--success); color: #fff; font-size: .75rem; }
+    .sr-st.no { color: var(--danger); opacity: .7; }
   </style>
 </head>
 <body>
@@ -481,7 +500,7 @@
     <div class="prog-bar"><i id="progBar"></i></div>
     <div id="motivationBox"></div>
   </div>
-  <input type="text" id="searchInput" class="srch-in" placeholder="جستجو در عنوان یا توضیحات..." oninput="renderTasks()">
+  <input type="text" id="searchInput" class="srch-in" placeholder="جستجو در همه‌ی کارها، مثلاً آرایشگاه" oninput="renderTasks()">
 
   <div id="carryBox"></div>
   <div id="taskList"></div>
@@ -840,19 +859,77 @@
     if(data.mood) $(`.mood-btn[data-mood="${data.mood}"]`).addClass('active');
   }
 
+  /* ---------- جستجو در همه‌ی تسک‌ها (همه‌ی روزها): جدیدترین بالا ---------- */
+  // «آرایشگاه»، «ارایشگاه»، «ارایش گاه» و ی/ک عربی همه یکی حساب می‌شن
+  const foldFa = s => toEn(String(s || '')).toLowerCase().replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[آأإ]/g, 'ا').replace(/ة/g, 'ه').replace(/[\u064B-\u0652\u200c-\u200f\s]/g, '');
+  const dayDiff = (a, b) => Math.round((new persianDate(a.split('/').map(Number)).toDate() - new persianDate(b.split('/').map(Number)).toDate()) / 864e5);
+  const relDay = n => n === 0 ? 'امروز' : n === -1 ? 'دیروز' : n === 1 ? 'فردا' : n < 0 ? `${toFa(-n)} روز پیش` : `${toFa(n)} روز دیگه`;
+  function searchAll(q) {
+    const fq = foldFa(q), today = todayEn(), out = [], seen = {};
+    if (!fq) return out;
+    const add = (t, key, date) => {
+      if (seen[key] || !validDate(date)) return; seen[key] = 1;
+      const pt = postponedState[key] ? movedTask(t, key) : t;
+      out.push({ t: pt, key, date, done: !!completedState[key] });
+    };
+    tasks.forEach(t => {
+      if (!foldFa(t.title).includes(fq) && !foldFa(t.tags).includes(fq)) return;
+      const id = '_' + t.id;
+      // روزهایی که منتقل شدن یا تیک خوردن (برای تکراری‌ها همین سابقه‌ست)
+      Object.keys(postponedState).forEach(k => { if (k.endsWith(id) && alive(t, k.split('_')[0])) add(t, k, normalizeDateStr(postponedState[k])); });
+      if (t.repeat === 'once') {
+        const k = t.startDate + id;
+        if (alive(t, t.startDate)) add(t, k, t.startDate);
+        return;
+      }
+      Object.keys(completedState).forEach(k => {
+        const d = k.split('_')[0];
+        if (completedState[k] && k.endsWith(id) && k === d + id && alive(t, d) && d >= t.startDate) add(t, k, d);
+      });
+      // تکراری: دفعه‌ی بعدی هم بیاد (تا ۱۴ روز جلوتر)
+      for (let i = 0, d = t.startDate > today ? t.startDate : today; i < 14; i++, d = addDaysEn(d, 1)) {
+        const k = d + id;
+        if (alive(t, d) && !postponedState[k] && !completedState[k] && (t.repeat === 'daily' || (t.repeat === 'weekly' && (t.days || []).includes(getDayName(d))))) { add(t, k, d); break; }
+      }
+    });
+    const tm = x => x.t.time || '99:99';
+    return out.sort((a, b) => a.date !== b.date ? (a.date < b.date ? 1 : -1) : (tm(a) < tm(b) ? 1 : -1));
+  }
+  function renderSearch(q) {
+    const box = $('#taskList'), today = todayEn(), res = searchAll(q);
+    $('#carryBox').empty();
+    if (!res.length) { box.append(`<div class="empty"><b>چیزی پیدا نشد</b><span>توی هیچ‌کدوم از کارها «${esc(q)}» نیست</span></div>`); return; }
+    const past = res.filter(r => r.date <= today), next = res.filter(r => r.date > today).reverse();   // پیش رو: نزدیک‌ترین اول
+    const last = past.find(r => r.done) || past[0];
+    if (last) {
+      const n = dayDiff(last.date, today);
+      box.append(`<div class="sr-sum" onclick="srGo('${last.date}')"><small>${last.done ? 'آخرین بار' : 'آخرین برنامه'}</small><b>${esc(fmtDayLong(last.date))}${last.date.slice(0, 4) !== today.slice(0, 4) ? ' ' + toFa(last.date.slice(0, 4)) : ''}</b><span>${relDay(n)}</span></div>`);
+    }
+    const row = r => {
+      const [y, m, d] = r.date.split('/').map(Number), n = dayDiff(r.date, today);
+      const st = r.done ? '<i class="sr-st ok">✓</i>' : r.date < today ? '<i class="sr-st no">✕</i>' : '';
+      return `<button class="sr-row cat-${r.t.category}${r.done ? ' done' : ''}" onclick="srGo('${r.date}')">
+        <span class="sr-d"><b>${toFa(d)}</b><small>${MONTHS[m - 1]}${y !== +today.slice(0, 4) ? ' ' + toFa(String(y).slice(2)) : ''}</small></span>
+        <span class="sr-b"><b>${esc(r.t.title)}</b><small>${getDayName(r.date)}، ${relDay(n)}${r.t.time ? '، ساعت ' + toFa(r.t.time.replace(/^0(?=\d:)/, '')) : ''}${r.t.repeat && r.t.repeat !== 'once' ? '، 🔁 تکراری' : ''}</small></span>${st}</button>`;
+    };
+    if (next.length) { box.append(`<div class="grp-h">⏭ پیش رو <span>${toFa(next.length)}</span></div>`); next.forEach(r => box.append(row(r))); }
+    if (past.length) { box.append(`<div class="grp-h">🕘 گذشته، جدیدترین اول <span>${toFa(past.length)}</span></div>`); past.slice(0, 300).forEach(r => box.append(row(r))); }
+  }
+  // تپ روی نتیجه = برو همون روز و جستجو بسته شه
+  function srGo(d) { $('#searchInput').val('').removeClass('show'); $('#srchBtn').removeClass('active'); goDate(d); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
   function renderTasks() {
     const date = normalizeDateStr($("#viewDatePicker").val());
     const dayName = getDayName(date);
     const dateVal = parseInt(date.replace(/\//g, ''));
-    const search = ($('#searchInput').val() || '').toLowerCase();
+    const search = ($('#searchInput').val() || '').trim();
     updateHeader(date);
     const container = $('#taskList').empty();
+    // جستجو بین همه‌ی روزهاست، نه فقط روزی که داری می‌بینی
+    $('body').toggleClass('searching', !!search);
+    if (search) { renderSearch(search); renderWeekAnalysis(); return; }
 
-    let visibleItems = [];
-    occurrencesFor(date).forEach(item => {
-      if (search && !item.t.title.toLowerCase().includes(search) && !(item.t.tags || '').toLowerCase().includes(search)) return;
-      visibleItems.push(item);
-    });
+    let visibleItems = occurrencesFor(date).slice();
     // تسک‌های ساعت‌دار اول و به ترتیب ساعت؛ بقیه به همون ترتیب قبلی
     visibleItems.sort((a, b) => {
       const ta = a.t.time || '', tb = b.t.time || '';
@@ -947,7 +1024,7 @@
     $('#progPercent').text(percent > 0 ? toFa(percent) + '٪' : '');
     $('#progBar').css('width', percent + '%').toggleClass('full', percent === 100);
     $('#progCount').text(!dayAll.length ? 'برنامه‌ای برای این روز نیست' : dayDone === dayAll.length ? 'همه‌ی کارها انجام شد ✓' : dayDone === 0 ? `${toFa(dayAll.length)} کار برای این روز` : `${toFa(dayDone)} از ${toFa(dayAll.length)} کار انجام شد`);
-    if (visibleItems.length === 0) container.append(`<div class="empty">${dayAll.length ? 'چیزی با این جستجو پیدا نشد' : '<b>این روز خالیه</b><span>یک کار اضافه کن تا شروع بشه</span><button onclick="openAdd()">+ کار جدید</button>'}</div>`);
+    if (visibleItems.length === 0) container.append(`<div class="empty">${dayAll.length ? 'چیزی پیدا نشد' : '<b>این روز خالیه</b><span>یک کار اضافه کن تا شروع بشه</span><button onclick="openAdd()">+ کار جدید</button>'}</div>`);
     renderWeekAnalysis();
     scheduleNtfySync(); scheduleSmsSync();
   }
