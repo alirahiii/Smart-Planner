@@ -498,6 +498,11 @@
     .lp-io span:only-child { background: none; padding: 0; }
     .lp-io b { font-size: .95rem; font-weight: 800; }
     bdi.num { direction: ltr; unicode-bidi: isolate; }
+    .lp-sug { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: -4px 0 10px; }
+    .lp-sug:empty { display: none; }
+    .lp-sug::-webkit-scrollbar { display: none; }
+    .lp-sug button { flex: 0 0 auto; border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 16px; padding: 6px 12px; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+    .lp-sug button:active { background: color-mix(in srgb, var(--primary) 12%, var(--card)); border-color: var(--primary); }
     .lp-hint { margin: -6px 4px 10px; font-size: .7rem; font-weight: 600; color: var(--gray); }
     .lp-pg { margin-bottom: 8px; border: 1px solid var(--border); border-radius: 18px; background: var(--card); overflow: hidden; }
     .lp-pg.open { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); box-shadow: 0 8px 20px -12px var(--primary); }
@@ -1568,12 +1573,12 @@
     }
     if (l.type === 'money') {
       h += `<div class="lp-periods">${[['today', 'امروز'], ['week', 'این هفته'], ['month', 'این ماه'], ['last', 'ماه قبل'], ['all', 'همه']].map(([k, t]) => `<button class="${k === lpPeriod ? 'on' : ''}" onclick="lpPeriod='${k}'; renderLists()">${t}</button>`).join('')}<button class="${lpPeriod === 'custom' ? 'on' : ''}" onclick="lpPickRange()">📅 ${lpPeriod === 'custom' && lpCustom ? `${faDay(lpCustom[0])} تا ${faDay(lpCustom[1])}` : 'بازه‌ی دلخواه'}</button></div>
-        <div class="lp-filter${lpFilter ? ' on' : ''}"><input id="lpFilter" type="text" list="lpNames" placeholder="🔍 فقط یه اسم، مثلاً بابا" value="${esc(lpFilter)}" autocomplete="off"><button onclick="lpSetFilter('')" aria-label="پاک کردن">✕</button></div>`;
+        <div class="lp-filter${lpFilter ? ' on' : ''}"><input id="lpFilter" type="text" placeholder="🔍 فقط یه اسم، مثلاً بابا" value="${esc(lpFilter)}" autocomplete="off"><button onclick="lpSetFilter('')" aria-label="پاک کردن">✕</button></div><div class="lp-sug" id="lpSugF"></div>`;
     }
     h += `<div id="lpSum"></div>
  ${l.type === 'money' ? `<div class="lp-kind"><button class="${lpKind === 'out' ? 'on out' : ''}" onclick="lpSetKind('out')">− خرج</button><button class="${lpKind === 'in' ? 'on in' : ''}" onclick="lpSetKind('in')">+ واریز</button></div>` : ''}
-      <div class="lp-add"><input id="lpText" placeholder="${l.type === 'money' ? (lpKind === 'in' ? 'از کجا؟ مثلاً حقوق' : 'برای چی؟ مثلاً نون') : 'مثلاً: علی، ناهار'}"${l.type !== 'text' ? ' list="lpNames"' : ''} autocomplete="off"><input id="lpAmt" inputmode="numeric" placeholder="مبلغ${l.type === 'check' ? ' (اختیاری)' : ''}" autocomplete="off"><button onclick="lpAdd()" aria-label="افزودن">+</button></div>
-      <datalist id="lpNames"></datalist>${l.type === 'check' ? '<div class="lp-hint">اسم، بعد ویرگول، بعد توضیح. ردیف‌های هم‌اسم زیر هم جمع می‌شن.</div>' : ''}
+      <div class="lp-add"><input id="lpText" placeholder="${l.type === 'money' ? (lpKind === 'in' ? 'از کجا؟ مثلاً حقوق' : 'برای چی؟ مثلاً نون') : 'مثلاً: علی، ناهار'}" autocomplete="off"><input id="lpAmt" inputmode="numeric" placeholder="مبلغ${l.type === 'check' ? ' (اختیاری)' : ''}" autocomplete="off"><button onclick="lpAdd()" aria-label="افزودن">+</button></div>
+      <div class="lp-sug" id="lpSugT"></div>${l.type === 'check' ? '<div class="lp-hint">اسم، بعد ویرگول، بعد توضیح. ردیف‌های هم‌اسم زیر هم جمع می‌شن.</div>' : ''}
       <div id="lpItems"></div>`;
     box.html(h); lpRenderItems();
   }
@@ -1620,13 +1625,13 @@
       if (fin.length) { box.append(`<div class="grp-h">✓ تسویه‌شده <span>${toFa(String(fin.length))}</span></div>`); fin.forEach(([g, gi]) => show(g, gi)); }
       if (items.some(i => i.done)) box.append(`<button class="lp-clear" onclick="lpClearDone()">پاک کردن تیک‌خورده‌ها</button>`);
       // پیشنهاد اسم‌های قبلی موقع تایپ (یه املا بمونه)
-      $('#lpNames').html(groups.map(g => `<option value="${esc(g.name)}، ">`).join(''));
+      lpNameList = groups.map(g => [g.name, Math.max(...g.items.map(i => i.at || 0))]).sort((x, y) => y[1] - x[1]).map(x => x[0]);
       return;
     }
     // هزینه‌ها: فیلتر دوره، گروه بر اساس روز (جدیدترین بالا)
     // پیشنهاد عنوان‌های قبلی (هم برای ورودی جدید، هم برای فیلتر) تا اسم‌ها یکدست بمونن
-    const titles = []; items.forEach(i => { if (i.text && !titles.some(t => foldFa(t) === foldFa(i.text))) titles.push(i.text); });
-    $('#lpNames').html(titles.slice(0, 60).map(t => `<option value="${esc(t)}">`).join(''));
+    const titles = []; [...items].sort((x, y) => (y.at || 0) - (x.at || 0)).forEach(i => { if (i.text && !titles.some(t => foldFa(t) === foldFa(i.text))) titles.push(i.text); });
+    lpNameList = titles;
     const fq = foldFa(lpFilter), match = i => !fq || foldFa(i.text + ' ' + (i.note || '')).includes(fq);
     const [a, b] = lpRange(lpPeriod), inR = items.filter(i => i.date >= a && i.date <= b && match(i));
     const outs = inR.filter(i => !isIn(i)), ins = inR.filter(isIn), sOut = sumOf(outs), sIn = sumOf(ins);
@@ -1656,7 +1661,31 @@
   }
 
   function lpSetFilter(v) { lpFilter = v; $('#lpFilter').val(v); $('.lp-filter').toggleClass('on', !!v); lpRenderItems(); }
-  $(document).on('input', '#lpFilter', function () { lpFilter = this.value.trim(); $('.lp-filter').toggleClass('on', !!lpFilter); lpRenderItems(); });
+  $(document).on('input', '#lpFilter', function () { lpFilter = this.value.trim(); $('.lp-filter').toggleClass('on', !!lpFilter); lpRenderItems(); lpSug('F'); });
+  // پیشنهاد اسم‌های قبلی به‌صورت چیپ زیر کادر (datalist روی کروم اندروید قابل اعتماد نیست)
+  let lpNameList = [];
+  function lpSug(w) {
+    const inp = $(w === 'F' ? '#lpFilter' : '#lpText'), box = $('#lpSug' + w), l = lpGet(lpCur);
+    if (!inp.length || !box.length || !l) return;
+    let v = inp.val() || '';
+    if (w === 'T' && l.type === 'check' && /[،,:\-–]/.test(v)) return box.empty();
+    const q = foldFa(v), list = lpNameList.filter(n => foldFa(n) !== q && (!q || foldFa(n).includes(q)))
+      .sort((a, b) => (foldFa(b).startsWith(q) ? 1 : 0) - (foldFa(a).startsWith(q) ? 1 : 0)).slice(0, 8);
+    box.html(list.map(n => `<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join(''));
+  }
+  function lpSugPick(w, n) {
+    const l = lpGet(lpCur); if (!l) return;
+    if (w === 'F') { lpSetFilter(n); $('#lpSugF').empty(); $('#lpFilter').blur(); return; }
+    const inp = $('#lpText');
+    if (l.type === 'check') { inp.val(n + '، ').focus(); const e = inp[0]; e.setSelectionRange(e.value.length, e.value.length); }
+    else { inp.val(n); $('#lpAmt').focus(); }
+    $('#lpSugT').empty();
+  }
+  $(document).on('focus input', '#lpText', () => lpSug('T'));
+  $(document).on('focus', '#lpFilter', () => lpSug('F'));
+  $(document).on('blur', '#lpText, #lpFilter', function () { const w = this.id === 'lpFilter' ? 'F' : 'T'; setTimeout(() => { if (document.activeElement !== this) $('#lpSug' + w).empty(); }, 150); });
+  $(document).on('pointerdown mousedown', '.lp-sug button', e => e.preventDefault());
+  $(document).on('click', '.lp-sug button', function () { lpSugPick(this.parentNode.id === 'lpSugF' ? 'F' : 'T', this.dataset.n); });
   function lpSetKind(k) { lpKind = k; const t = $('#lpText').val(), a = $('#lpAmt').val(); renderLists(); $('#lpText').val(t); $('#lpAmt').val(a); $('#lpText').focus(); }
   // بازه‌ی دلخواه: دو تا تاریخ با همون تقویم شمسی برنامه
   function lpPickRange() {
