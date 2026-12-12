@@ -476,6 +476,12 @@
     .lp-sum .r { text-align: left; }
     .lp-sum .r b { font-size: .85rem; }
     .lp-add { display: flex; gap: 6px; margin-bottom: 12px; }
+    .lp-filter { position: relative; margin: -2px 0 10px; }
+    #lpFilter::-webkit-calendar-picker-indicator, #lpText::-webkit-calendar-picker-indicator { display: none !important; }
+    .lp-filter input { margin: 0 !important; height: 40px; border-radius: 20px; padding-left: 40px !important; font-size: .82rem; box-sizing: border-box; }
+    .lp-filter.on input { border-color: var(--warning); background: color-mix(in srgb, var(--warning) 8%, var(--card)); font-weight: 800; }
+    .lp-filter button { display: none; position: absolute; left: 6px; top: 6px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--border); color: var(--text); font-size: .7rem; cursor: pointer; }
+    .lp-filter.on button { display: block; }
     .lp-kind { display: flex; gap: 6px; margin-bottom: 8px; }
     .lp-kind button { flex: 1; height: 38px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--gray); font-family: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; }
     .lp-kind button.on.out { background: color-mix(in srgb, var(--danger) 12%, var(--card)); border-color: var(--danger); color: var(--danger); }
@@ -1487,7 +1493,7 @@
      money (هزینه‌ها؛ هر ردیف مبلغ + تاریخ، جمع بر اساس دوره). داده: lists_v1
      ===================================================================== */
   let lists = (() => { try { const v = JSON.parse(localStorage.getItem('lists_v1')); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
-  let lpCur = null, lpPeriod = 'month', lpTimer = null, lpCustom = null, lpKind = 'out', lpGroups = [], lpOpenG = null;
+  let lpCur = null, lpPeriod = 'month', lpTimer = null, lpCustom = null, lpKind = 'out', lpGroups = [], lpOpenG = null, lpFilter = '';
   const saveLists = () => localStorage.setItem('lists_v1', JSON.stringify(lists));
   const lpGet = id => lists.find(l => l.id === id);
   const LP_TYPES = { money: ['💸', 'هزینه‌ها', 'مبلغ + تاریخ؛ جمع روز و هفته و ماه'], check: ['☑️', 'چک‌لیست', 'تیک بزن، خط می‌خوره؛ مبلغ اختیاری'], text: ['📝', 'یادداشت آزاد', 'یه متن ساده که همیشه دم دسته'] };
@@ -1521,7 +1527,7 @@
   });
   function lpOpen(id) {
     try { history.pushState({ lists: 1, lid: id }, '', '#lists'); } catch (e) {}
-    lpCur = id; lpOpenG = null; renderLists(); $('#listsPage').scrollTop(0);
+    lpCur = id; lpOpenG = null; lpFilter = ''; renderLists(); $('#listsPage').scrollTop(0);
   }
   function lpBack() { if (history.state && history.state.lid) history.back(); else { lpSaveText(); lpCur = null; renderLists(); } }
 
@@ -1561,11 +1567,12 @@
       box.html(h); return;
     }
     if (l.type === 'money') {
-      h += `<div class="lp-periods">${[['today', 'امروز'], ['week', 'این هفته'], ['month', 'این ماه'], ['last', 'ماه قبل'], ['all', 'همه']].map(([k, t]) => `<button class="${k === lpPeriod ? 'on' : ''}" onclick="lpPeriod='${k}'; renderLists()">${t}</button>`).join('')}<button class="${lpPeriod === 'custom' ? 'on' : ''}" onclick="lpPickRange()">📅 ${lpPeriod === 'custom' && lpCustom ? `${faDay(lpCustom[0])} تا ${faDay(lpCustom[1])}` : 'بازه‌ی دلخواه'}</button></div>`;
+      h += `<div class="lp-periods">${[['today', 'امروز'], ['week', 'این هفته'], ['month', 'این ماه'], ['last', 'ماه قبل'], ['all', 'همه']].map(([k, t]) => `<button class="${k === lpPeriod ? 'on' : ''}" onclick="lpPeriod='${k}'; renderLists()">${t}</button>`).join('')}<button class="${lpPeriod === 'custom' ? 'on' : ''}" onclick="lpPickRange()">📅 ${lpPeriod === 'custom' && lpCustom ? `${faDay(lpCustom[0])} تا ${faDay(lpCustom[1])}` : 'بازه‌ی دلخواه'}</button></div>
+        <div class="lp-filter${lpFilter ? ' on' : ''}"><input id="lpFilter" type="text" list="lpNames" placeholder="🔍 فقط یه اسم، مثلاً بابا" value="${esc(lpFilter)}" autocomplete="off"><button onclick="lpSetFilter('')" aria-label="پاک کردن">✕</button></div>`;
     }
     h += `<div id="lpSum"></div>
  ${l.type === 'money' ? `<div class="lp-kind"><button class="${lpKind === 'out' ? 'on out' : ''}" onclick="lpSetKind('out')">− خرج</button><button class="${lpKind === 'in' ? 'on in' : ''}" onclick="lpSetKind('in')">+ واریز</button></div>` : ''}
-      <div class="lp-add"><input id="lpText" placeholder="${l.type === 'money' ? (lpKind === 'in' ? 'از کجا؟ مثلاً حقوق' : 'برای چی؟ مثلاً نون') : 'مثلاً: علی، ناهار'}"${l.type === 'check' ? ' list="lpNames"' : ''} autocomplete="off"><input id="lpAmt" inputmode="numeric" placeholder="مبلغ${l.type === 'check' ? ' (اختیاری)' : ''}" autocomplete="off"><button onclick="lpAdd()" aria-label="افزودن">+</button></div>
+      <div class="lp-add"><input id="lpText" placeholder="${l.type === 'money' ? (lpKind === 'in' ? 'از کجا؟ مثلاً حقوق' : 'برای چی؟ مثلاً نون') : 'مثلاً: علی، ناهار'}"${l.type !== 'text' ? ' list="lpNames"' : ''} autocomplete="off"><input id="lpAmt" inputmode="numeric" placeholder="مبلغ${l.type === 'check' ? ' (اختیاری)' : ''}" autocomplete="off"><button onclick="lpAdd()" aria-label="افزودن">+</button></div>
       <datalist id="lpNames"></datalist>${l.type === 'check' ? '<div class="lp-hint">اسم، بعد ویرگول، بعد توضیح. ردیف‌های هم‌اسم زیر هم جمع می‌شن.</div>' : ''}
       <div id="lpItems"></div>`;
     box.html(h); lpRenderItems();
@@ -1617,21 +1624,29 @@
       return;
     }
     // هزینه‌ها: فیلتر دوره، گروه بر اساس روز (جدیدترین بالا)
-    const [a, b] = lpRange(lpPeriod), inR = items.filter(i => i.date >= a && i.date <= b);
+    // پیشنهاد عنوان‌های قبلی (هم برای ورودی جدید، هم برای فیلتر) تا اسم‌ها یکدست بمونن
+    const titles = []; items.forEach(i => { if (i.text && !titles.some(t => foldFa(t) === foldFa(i.text))) titles.push(i.text); });
+    $('#lpNames').html(titles.slice(0, 60).map(t => `<option value="${esc(t)}">`).join(''));
+    const fq = foldFa(lpFilter), match = i => !fq || foldFa(i.text + ' ' + (i.note || '')).includes(fq);
+    const [a, b] = lpRange(lpPeriod), inR = items.filter(i => i.date >= a && i.date <= b && match(i));
     const outs = inR.filter(i => !isIn(i)), ins = inR.filter(isIn), sOut = sumOf(outs), sIn = sumOf(ins);
     const lbl = { today: 'امروز', week: 'این هفته', month: 'این ماه', last: 'ماه قبل', all: 'همه', custom: 'این بازه' }[lpPeriod];
     const days = [...new Set(inR.map(i => i.date))];
     // میانگین خرج روزانه بر اساس روزهای واقعی دوره (تا امروز)، نه فقط روزهایی که خرج داشتن
     const t0 = todayEn(), nDays = lpPeriod === 'week' || lpPeriod === 'month' ? dayDiff(t0, a) + 1 : lpPeriod === 'last' ? parseInt(addDaysEn(t0.slice(0, 8) + '01', -1).slice(8), 10) : lpPeriod === 'custom' ? dayDiff(b < t0 ? b : t0, a) + 1 : 0;
     const avg = nDays > 1 && sOut ? `<small class="lp-avg">میانگین خرج روزانه: ${fmtAmt(sOut / nDays)} تومان</small>` : '';
-    if (items.some(isIn)) {
+    if (fq) {
+      // فیلتر اسم: فقط جمع همون اسم توی این بازه (موجودی کل اینجا معنی نداره)
+      sumBox.html(`<div class="lp-sum col"><div class="lp-bal"><small>«${esc(lpFilter)}»، ${lbl}</small><b>${sIn && !sOut ? num('+' + fmtAmt(sIn)) : sOut && !sIn ? num('−' + fmtAmt(sOut)) : fmtSigned(sIn - sOut)} <i>تومان</i></b></div>
+        <div class="lp-io"><span><small>واریز</small><b>${num('+' + fmtAmt(sIn))}</b></span><span><small>خرج</small><b>${num('−' + fmtAmt(sOut))}</b></span><span><small>تعداد</small><b>${toFa(String(inR.length))}</b></span></div></div>`);
+    } else if (items.some(isIn)) {
       const bal = lpBalance(l);
       sumBox.html(`<div class="lp-sum col${bal < 0 ? ' neg' : ''}"><div class="lp-bal"><small>موجودی الان</small><b>${fmtSigned(bal)} <i>تومان</i></b></div>
         <div class="lp-io"><span><small>خرج ${lbl}</small><b>${num('−' + fmtAmt(sOut))}</b></span><span><small>واریز ${lbl}</small><b>${num('+' + fmtAmt(sIn))}</b></span></div>${avg}</div>`);
     } else {
       sumBox.html(`<div class="lp-sum col"><div class="lp-bal"><small>خرج ${lbl}</small><b>${fmtAmt(sOut)} <i>تومان</i></b></div><div class="lp-io"><span><small>${toFa(String(inR.length))} مورد</small></span></div>${avg}</div>`);
     }
-    if (!inR.length) { box.append(`<div class="np-empty">${items.length ? 'توی این بازه چیزی ثبت نشده.' : 'اولین خرج یا واریز رو بالا بنویس؛ تاریخ امروز خودش می‌خوره.<br>برای اینکه موجودی درست دربیاد، یه بار موجودی فعلیت رو به‌عنوان «واریز» ثبت کن.'}</div>`); return; }
+    if (!inR.length) { box.append(`<div class="np-empty">${items.length ? (fq ? `«${esc(lpFilter)}» توی این بازه نیست.` : 'توی این بازه چیزی ثبت نشده.') : 'اولین خرج یا واریز رو بالا بنویس؛ تاریخ امروز خودش می‌خوره.<br>برای اینکه موجودی درست دربیاد، یه بار موجودی فعلیت رو به‌عنوان «واریز» ثبت کن.'}</div>`); return; }
     days.sort().reverse().forEach(d => {
       const di = inR.filter(i => i.date === d).sort((x, y) => (y.at || 0) - (x.at || 0)), n = dayDiff(d, todayEn());
       const dO = sumOf(di.filter(i => !isIn(i))), dI = sumOf(di.filter(isIn));
@@ -1640,6 +1655,8 @@
     });
   }
 
+  function lpSetFilter(v) { lpFilter = v; $('#lpFilter').val(v); $('.lp-filter').toggleClass('on', !!v); lpRenderItems(); }
+  $(document).on('input', '#lpFilter', function () { lpFilter = this.value.trim(); $('.lp-filter').toggleClass('on', !!lpFilter); lpRenderItems(); });
   function lpSetKind(k) { lpKind = k; const t = $('#lpText').val(), a = $('#lpAmt').val(); renderLists(); $('#lpText').val(t); $('#lpAmt').val(a); $('#lpText').focus(); }
   // بازه‌ی دلخواه: دو تا تاریخ با همون تقویم شمسی برنامه
   function lpPickRange() {
