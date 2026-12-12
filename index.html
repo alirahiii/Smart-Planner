@@ -131,7 +131,13 @@
     .pp-day small { display: block; font-size: 0.66rem; color: var(--gray); }
     .pp-day.sel { background: var(--primary); border-color: var(--primary); color: #fff; }
     .pp-day.sel small { color: rgba(255,255,255,.85); }
-    .pp-times { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .pp-times { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .pp-times::-webkit-scrollbar, .pp-days::-webkit-scrollbar { display: none; }
+    .pp-times button { flex: none; }
+    .pp-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pp-2 select { margin: 0; padding: 8px; font-size: .8rem; }
+    .pp .switch-row { margin: 10px 0 4px; }
+    .pp h4:first-of-type { margin-top: 8px; }
     .pp-times button { font-family: 'Vazirmatn'; font-size: 0.74rem; font-weight: 700; padding: 7px 11px; border-radius: 20px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
     .pp input { margin: 0; }
     .pp-prev { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--primary-light); color: var(--primary); font-size: 0.8rem; font-weight: 800; line-height: 1.8; }
@@ -278,8 +284,8 @@
     .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--border); margin: 0 auto 12px; }
     .sheet-panel .card { background: none; border: 0; box-shadow: none; padding: 0; margin: 0; border-radius: 0; }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .menu-grid { display: flex; flex-direction: column; gap: 8px; }
-    .menu-grid .top-btn { width: 100%; text-align: right; flex: none; font-weight: 700; }
+    .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .menu-grid .top-btn { width: 100%; min-height: 54px; padding: 8px 6px; white-space: normal; line-height: 1.5; font-size: .78rem; font-weight: 800; }
     .alerts-card.flat { background: var(--bg); border: 1px solid var(--border); border-radius: 18px; margin: 12px 0 0; }
     .alerts-card.flat .sub-card { background: var(--card); }
     .datepicker-container { z-index: 100000 !important; }
@@ -353,6 +359,18 @@
     .dbar .hd-date { flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 0 2px; white-space: nowrap; overflow: hidden; }
     .dbar .hd-date b { display: inline; font-size: .98rem; font-weight: 900; line-height: 46px; color: var(--primary); }
     .dbar .hd-date span { display: inline; font-size: .8rem; font-weight: 700; color: var(--gray); overflow: hidden; text-overflow: ellipsis; }
+    /* گوشی‌های باریک (~۳۶۰px): هدر جمع‌وجورتر تا تاریخ بریده نشه */
+    @media (max-width: 380px) {
+      body { padding-left: 12px; padding-right: 12px; }
+      .hd { gap: 6px; }
+      .hd .hd-ic { width: 38px; height: 38px; border-radius: 12px; }
+      .hd-ic svg { width: 19px; height: 19px; }
+      .db-nav { width: 28px; }
+      .dbar { padding: 0 2px; }
+      .dbar .hd-date { gap: 4px; }
+      .dbar .hd-date b { font-size: .9rem; }
+      .dbar .hd-date span { font-size: .74rem; }
+    }
 
     /* ---------- این هفته ---------- */
     .wk { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 10px 10px 10px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
@@ -565,13 +583,36 @@
     .lp-types button small { font-size: .7rem; color: var(--gray); font-weight: 600; }
     .lp-types button.on { border-color: var(--primary); background: var(--primary-light); }
     .pp .swal2-input { width: 100%; margin: 0 !important; box-sizing: border-box; font-family: inherit; }
+    /* پنجره‌های Swal: پیش‌فرض‌هاش برای گوشی خیلی درشته (عنوان ۳۰px، آیکون ۸۰px، کادرهای بلند)؛ این‌جا جمع‌وجور و هم‌شکل بقیه‌ی برنامه */
+    .swal2-container { padding: 14px !important; }
+    .swal2-popup:not(.swal2-toast) { width: min(400px, 100%) !important; padding: 18px 16px 16px !important; border-radius: 22px !important; font-size: 15px !important; box-shadow: 0 24px 60px -20px rgba(15,23,42,.45); }
+    .swal2-popup:not(.swal2-toast) .swal2-title { padding: 2px 8px 0 !important; font-size: 1.08rem !important; font-weight: 900 !important; line-height: 1.7; color: var(--text); }
+    .swal2-popup:not(.swal2-toast) .swal2-html-container { margin: 8px 2px 0 !important; padding: 0 !important; font-size: .86rem !important; line-height: 1.8; color: var(--gray); }
+    .swal2-popup:not(.swal2-toast) .swal2-icon { font-size: 8px !important; margin: 2px auto 8px !important; }
+    .swal2-popup .swal2-input, .swal2-popup .swal2-textarea { width: 100% !important; margin: 8px 0 0 !important; box-sizing: border-box; height: 44px; padding: 0 12px !important; border: 1px solid var(--border) !important; border-radius: 12px !important; background: var(--bg); color: var(--text); font-family: inherit; font-size: .95rem !important; box-shadow: none !important; }
+    .swal2-popup .swal2-textarea { height: auto; min-height: 90px; padding: 10px 12px !important; }
+    .swal2-popup .swal2-input:focus, .swal2-popup .swal2-textarea:focus { border-color: var(--primary) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent) !important; }
+    .swal2-popup .swal2-input::placeholder { color: var(--gray); opacity: .6; font-size: .85rem; }
+    .pp .swal2-input { margin: 0 !important; }
+    .swal2-popup:not(.swal2-toast) .swal2-actions { width: 100%; margin: 16px 0 0 !important; gap: 8px; flex-wrap: wrap; }
+    .swal2-popup:not(.swal2-toast) .swal2-styled { flex: 1 1 auto; min-width: 84px; margin: 0 !important; padding: 11px 14px !important; font-size: .88rem !important; line-height: 1.5; box-shadow: none !important; }
+    .swal2-popup .swal2-styled.swal2-confirm { background-color: var(--primary); }
+    .swal2-popup .swal2-styled.swal2-cancel { background-color: color-mix(in srgb, var(--gray) 16%, var(--card)); color: var(--text); }
+    .swal2-popup .swal2-validation-message { margin: 10px 0 0 !important; padding: 8px 10px !important; border-radius: 10px; font-size: .8rem !important; }
+    .swal2-popup .swal2-validation-message::before { width: 1.2em; min-width: 1.2em; height: 1.2em; font-size: .8em; }
+    .swal2-toast { padding: 8px 12px !important; border-radius: 14px !important; font-size: 13px !important; box-shadow: 0 10px 30px -12px rgba(15,23,42,.4) !important; }
+    .swal2-toast .swal2-title { margin: 4px 8px !important; font-size: .88rem !important; font-weight: 800 !important; color: var(--text); }
+    .swal2-toast .swal2-html-container { margin: 0 8px 4px !important; padding: 0 !important; font-size: .8rem !important; color: var(--gray); }
+    .swal2-toast .swal2-icon { font-size: 11px !important; margin: 0 0 0 6px !important; }
+    body.dark-mode .swal2-toast { background: var(--card); }
     /* نتایج جستجو */
     .task-card.hit { border-color: var(--warning); box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--warning) 55%, transparent), 0 10px 24px -10px var(--warning); background: linear-gradient(to left, color-mix(in srgb, var(--warning) 14%, var(--card)), var(--card) 70%); animation: hitPulse 1.2s ease 2; }
     .task-card.hit .tc-title::after { content: 'پیدا شد'; display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 10px; background: var(--warning); color: #fff; font-size: .62rem; font-weight: 800; vertical-align: 2px; text-decoration: none; }
     .task-card.hit.completed { opacity: .85; }
     @keyframes hitPulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--warning) 25%, transparent), 0 10px 24px -10px var(--warning); } }
     body.searching .wk, body.searching .folds { display: none; }
-    body.searching .prog-bar, body.searching #progCount, body.searching #progPercent, body.searching #motivationBox { visibility: hidden; }
+    body.searching #progCount, body.searching #progPercent { visibility: hidden; }
+    body.searching .prog-bar, body.searching #motivationBox { display: none; }
     .sr-sum { display: flex; flex-direction: column; gap: 2px; margin: 10px 0 4px; padding: 14px 16px; border-radius: 18px; background: var(--primary); color: #fff; cursor: pointer; box-shadow: 0 10px 22px -12px var(--primary); }
     .sr-sum small { font-size: .72rem; font-weight: 700; opacity: .85; }
     .sr-sum b { font-size: 1.1rem; font-weight: 900; }
@@ -1311,7 +1352,7 @@
       ${t.repeat === 'daily' || t.repeat === 'weekly' ? `<div class="notif-note" style="text-align:right;margin:2px 0 0">🔁 فقط کارِ ${esc(fmtDayLong(origDate))} منتقل می‌شه؛ بقیه‌ی روزها سر جاشون می‌مونن.</div>` : ''}
       <h4>کدوم روز؟</h4>
       <div class="pp-days">${chips}</div>
-      <input id="ppDate" type="text" inputmode="numeric" placeholder="یا تاریخ دیگه: ${toFa('1405/08/20')}" autocomplete="off">
+      <input id="ppDate" type="text" inputmode="numeric" placeholder="یا یه تاریخ دیگه (تقویم)" autocomplete="off">
       <h4>چه ساعتی؟</h4>
       <input id="ppTime" type="time" value="${t.time || ''}">
       <div class="pp-times">
@@ -1320,11 +1361,8 @@
         <button type="button" data-plus="1">۱ ساعت دیگه</button><button type="button" data-t="">بدون ساعت</button>
       </div>
       <div id="ppAlerts">
-        <h4>🔔 یادآوری</h4>
-        ${remSel('ppRem1', t.time && t.remind !== undefined ? t.remind : '0', false)}
-        <div style="height:8px"></div>
-        <div class="mini-label" style="margin-top:2px">یادآوری دوم (اختیاری)</div>
-        ${remSel('ppRem2', t.time && t.remind2 !== undefined ? t.remind2 : 'off', true)}
+        <div class="pp-2"><div><h4>🔔 یادآوری</h4>${remSel('ppRem1', t.time && t.remind !== undefined ? t.remind : '0', false)}</div>
+        <div><h4>یادآوری دوم</h4>${remSel('ppRem2', t.time && t.remind2 !== undefined ? t.remind2 : 'off', true)}</div></div>
         <label class="switch-row"><input type="checkbox" id="ppSms"${t.time && t.sms ? ' checked' : ''}><span>📩 پیامک هم بفرست <small>(هزینه دارد)</small></span></label>
         ${smsReady() ? '' : '<div class="notif-note" style="text-align:right;margin:0">پیامک هنوز توی تنظیمات هشدارها فعال نشده.</div>'}
       </div>
@@ -1897,7 +1935,12 @@
   $(document).on('input', '#lpAmt', function () { const n = parseAmt(this.value); this.value = n ? fmtAmt(n) : ''; });
   $(document).ready(function () { if (location.hash === '#lists') openLists(); });
 
-  function toggleCard(key) { openCards[key] = !openCards[key]; $(`#card-${key.replace(/\//g, '')}`).toggleClass('open', !!openCards[key]); }
+  // هر بار فقط یه کارت باز (دکمه‌های ویرایش/انتقال/حذف)، وگرنه لیست شلوغ می‌شه
+  function toggleCard(key) {
+    const on = !openCards[key];
+    Object.keys(openCards).forEach(k => { if (openCards[k] && k !== key) { openCards[k] = false; $(`#card-${k.replace(/\//g, '')}`).removeClass('open'); } });
+    openCards[key] = on; $(`#card-${key.replace(/\//g, '')}`).toggleClass('open', on);
+  }
 
   function deleteTask(id, key) {
     const t = tasks.find(x => x.id === id);
